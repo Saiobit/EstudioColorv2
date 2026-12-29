@@ -1,0 +1,5000 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#101014">
+<title>Recolor Anime Studio</title>
+<style>
+  :root {
+    --bg: #0f0f13;
+    --panel: #18181f;
+    --panel-2: #23232c;
+    --panel-3: #2d2d38;
+    --line: rgba(255,255,255,0.10);
+    --line-2: rgba(255,255,255,0.18);
+    --text: #f4f4f8;
+    --muted: #9e9eac;
+    --accent: #3b82f6;
+    --accent-2: #2563eb;
+    --ok: #10b981;
+    --ok-2: #059669;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --violet: #8b5cf6;
+    --safe-t: env(safe-area-inset-top, 0px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-l: env(safe-area-inset-left, 0px);
+    --safe-r: env(safe-area-inset-right, 0px);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 13px;
+    overscroll-behavior: none;
+  }
+
+  button, input, select { font: inherit; color: inherit; }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    padding: var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);
+    position: relative;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    flex: 0 0 auto;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 0 6px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    z-index: 20;
+  }
+  .top-group {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 34px;
+    padding: 0 8px;
+    border-radius: 9px;
+    border: 1px solid var(--line);
+    background: var(--panel-2);
+    color: var(--text);
+    font-weight: 600;
+    font-size: 11.5px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.08s ease, background 0.12s ease, opacity 0.12s ease, border-color 0.12s ease;
+    text-decoration: none;
+  }
+  .btn:active { transform: scale(0.95); }
+  .btn:disabled { opacity: 0.34; pointer-events: none; }
+  .btn.icon { width: 32px; padding: 0; }
+  .btn.sm { height: 30px; padding: 0 8px; font-size: 11px; border-radius: 8px; }
+  .btn.primary { background: var(--accent); border-color: transparent; color: #fff; }
+  .btn.primary:active { background: var(--accent-2); }
+  .btn.violet { background: rgba(139,92,246,0.20); border-color: rgba(139,92,246,0.55); color: #ddd6fe; }
+  .btn.violet.active { background: var(--violet); border-color: transparent; color: #fff; }
+  .btn.warn { background: rgba(245,158,11,0.18); border-color: rgba(245,158,11,0.55); color: #fde68a; }
+  .btn.danger { background: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.42); color: #fca5a5; }
+  .btn.ok { background: var(--ok); border-color: transparent; color: #052e1e; font-weight: 700; }
+  .btn.ok:active { background: var(--ok-2); color: #fff; }
+  .btn.compare-on { background: rgba(16,185,129,0.22); border-color: var(--ok); color: #6ee7b7; }
+  .btn.toggle-on { background: rgba(59,130,246,0.22); border-color: var(--accent); color: #93c5fd; }
+
+  .badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 3px;
+    border-radius: 99px;
+    background: #fff;
+    color: #0c0e14;
+    font-size: 9px;
+    font-weight: 800;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.45);
+  }
+  .badge.show { display: inline-flex; }
+  .badge.ai { background: var(--violet); color: #fff; }
+
+  /* ── STAGE ── */
+  .stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    background:
+      linear-gradient(45deg, #16161c 25%, transparent 25%),
+      linear-gradient(-45deg, #16161c 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #16161c 75%),
+      linear-gradient(-45deg, transparent 75%, #16161c 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    background-color: #0f0f13;
+    touch-action: none;
+  }
+
+  #glCanvas, #fbCanvas, #overlayCanvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: block;
+    touch-action: none;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+  #glCanvas, #fbCanvas { box-shadow: 0 12px 36px rgba(0,0,0,0.55); }
+  #overlayCanvas { pointer-events: none; z-index: 4; }
+  .hidden { display: none !important; }
+
+  .brush-cursor {
+    position: fixed;
+    pointer-events: none;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.92);
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.7);
+    transform: translate(-50%, -50%);
+    z-index: 30;
+    display: none;
+  }
+
+  /* ── STAGE HUD ── */
+  .stage-hud-top {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .stage-chip {
+    pointer-events: auto;
+    display: none;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border-radius: 99px;
+    background: rgba(18,18,24,0.88);
+    border: 1px solid var(--line-2);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  .stage-chip.show { display: inline-flex; }
+
+  .poly-actions {
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    transform: translateX(-50%);
+    display: none;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 8px;
+    border-radius: 99px;
+    background: rgba(18,18,24,0.92);
+    border: 1px solid var(--line-2);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+    z-index: 12;
+  }
+  .poly-actions.show { display: inline-flex; }
+
+  .zoom-reset {
+    position: absolute;
+    right: 8px;
+    bottom: 10px;
+    height: 28px;
+    padding: 0 9px;
+    border-radius: 99px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(20,20,26,0.88);
+    color: var(--text);
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    z-index: 11;
+    display: none;
+    align-items: center;
+  }
+  .zoom-reset.show { display: inline-flex; }
+
+  .worker-indicator {
+    position: absolute;
+    left: 8px;
+    bottom: 10px;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 99px;
+    background: rgba(20,20,26,0.92);
+    border: 1px solid rgba(59,130,246,0.5);
+    font-size: 11px;
+    font-weight: 600;
+    color: #bfdbfe;
+    z-index: 13;
+  }
+  .worker-indicator.show { display: inline-flex; }
+  .spin {
+    width: 12px; height: 12px;
+    border: 2px solid rgba(255,255,255,0.22);
+    border-top-color: #60a5fa;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    position: absolute;
+    inset: 14px;
+    border: 1.5px dashed rgba(255,255,255,0.22);
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    gap: 10px;
+    background: rgba(15,15,19,0.78);
+    cursor: pointer;
+    z-index: 6;
+  }
+  .empty-state.dragover { border-color: var(--accent); background: rgba(59,130,246,0.12); }
+  .empty-icon {
+    width: 52px; height: 52px; border-radius: 16px;
+    background: rgba(59,130,246,0.16); color: #93c5fd;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .empty-title { font-size: 16px; font-weight: 700; }
+  .empty-sub { font-size: 12px; color: var(--muted); max-width: 290px; line-height: 1.45; }
+  .empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 2px; }
+
+  .restore-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    background: rgba(16,185,129,0.14);
+    border-bottom: 1px solid rgba(16,185,129,0.35);
+    font-size: 11.5px;
+    color: #d1fae5;
+    z-index: 19;
+  }
+  .restore-banner.show { display: flex; }
+
+  /* ── COLLAPSIBLE DRAWERS (Layers / AI / Refine / Anime4K) ── */
+  .drawer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: 62%;
+    background: rgba(24,24,31,0.98);
+    border-top: 1px solid var(--line-2);
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -10px 28px rgba(0,0,0,0.55);
+    display: none;
+    flex-direction: column;
+    z-index: 18;
+    overflow: hidden;
+  }
+  .drawer.open { display: flex; }
+  .drawer-head {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(255,255,255,0.02);
+  }
+  .drawer-title {
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .drawer-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 10px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Layers list */
+  .layer-list { display: flex; flex-direction: column; gap: 7px; }
+  .layer-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 9px;
+    border-radius: 11px;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+  }
+  .layer-item.active {
+    border-color: var(--accent);
+    background: rgba(59,130,246,0.12);
+  }
+  .layer-item.hidden-layer { opacity: 0.56; }
+  .layer-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .layer-swatch {
+    width: 18px; height: 18px; border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.35);
+    flex-shrink: 0;
+  }
+  .layer-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+  .layer-tag {
+    font-size: 9.5px;
+    padding: 2px 5px;
+    border-radius: 99px;
+    background: rgba(59,130,246,0.22);
+    color: #93c5fd;
+    font-weight: 700;
+  }
+  .layer-controls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .layer-opacity-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+  .layer-opacity-row strong { min-width: 34px; text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+
+  /* AI Cards */
+  .ai-status-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(139,92,246,0.10);
+    border: 1px solid rgba(139,92,246,0.32);
+    font-size: 11.5px;
+  }
+  .ai-status-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .progress-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.12);
+    overflow: hidden;
+    display: none;
+  }
+  .progress-track.show { display: block; }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #8b5cf6, #3b82f6);
+    transition: width 0.16s ease;
+  }
+  .ai-card {
+    padding: 9px 10px;
+    border-radius: 11px;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .ai-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ai-card-title { font-weight: 700; font-size: 12.5px; }
+  .ai-card-sub { font-size: 10.5px; color: var(--muted); line-height: 1.35; }
+  .chip-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .chip-btn {
+    height: 30px;
+    padding: 0 9px;
+    border-radius: 99px;
+    border: 1px solid var(--line-2);
+    background: var(--panel-3);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip-btn.active {
+    background: var(--violet);
+    border-color: transparent;
+    color: #fff;
+  }
+  .chip-btn:disabled { opacity: 0.35; pointer-events: none; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+  .field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .row-inline { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  /* ── DOCK ── */
+  .dock {
+    flex: 0 0 auto;
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    z-index: 19;
+  }
+
+  .row-tools {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 7px;
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .row-tools::-webkit-scrollbar { display: none; }
+
+  .tool-seg {
+    flex: 0 0 auto;
+    display: inline-flex;
+    padding: 2px;
+    border-radius: 10px;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    gap: 2px;
+  }
+  .tool-btn {
+    height: 31px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;
+  }
+  .tool-btn.active { background: var(--accent); color: #fff; }
+  .tool-btn.ai-active { background: var(--violet); color: #fff; }
+
+  .row-subtool {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(255,255,255,0.02);
+  }
+  .adaptive-wrap {
+    flex: 1 1 auto;
+    min-width: 72px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .mini-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--muted);
+    line-height: 1.1;
+  }
+  .mini-label strong { color: var(--text); font-variant-numeric: tabular-nums; }
+
+  .pill-toggle {
+    flex: 0 0 auto;
+    height: 30px;
+    padding: 0 7px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--panel-2);
+    color: var(--muted);
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pill-toggle.on {
+    border-color: var(--accent);
+    background: rgba(59,130,246,0.18);
+    color: #93c5fd;
+  }
+  .pill-toggle.neg.on {
+    border-color: var(--danger);
+    background: rgba(239,68,68,0.18);
+    color: #fca5a5;
+  }
+  .pill-toggle.pos.on {
+    border-color: var(--ok);
+    background: rgba(16,185,129,0.18);
+    color: #6ee7b7;
+  }
+
+  .row-presets {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 7px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .row-presets::-webkit-scrollbar { display: none; }
+
+  .preset-btn {
+    flex: 0 0 auto;
+    height: 31px;
+    padding: 0 9px;
+    border-radius: 99px;
+    border: 1.5px solid var(--line);
+    background: var(--panel-2);
+    font-size: 11.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .preset-btn.selected {
+    border-color: #fff;
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+  }
+  .dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.35); flex-shrink: 0;
+  }
+  .preset-btn.swatch-only { width: 31px; padding: 0; justify-content: center; }
+  .preset-btn.swatch-only .dot { width: 19px; height: 19px; }
+
+  .color-pick-label {
+    flex: 0 0 auto;
+    height: 31px;
+    padding: 0 9px;
+    border-radius: 99px;
+    border: 1.5px dashed rgba(255,255,255,0.28);
+    background: var(--panel-2);
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .color-pick-label.selected { border-style: solid; border-color: #fff; }
+  .color-pick-label input[type="color"] {
+    position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; border: 0;
+  }
+
+  .row-adjust {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+    padding: 6px 9px 8px;
+  }
+  .adj-col { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+  input[type="range"].slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 20px;
+    background: transparent;
+    margin: 0;
+    cursor: pointer;
+  }
+  input[type="range"].slider::-webkit-slider-runnable-track {
+    height: 4px; border-radius: 99px; background: rgba(255,255,255,0.18);
+  }
+  input[type="range"].slider.tint-track::-webkit-slider-runnable-track {
+    background: linear-gradient(90deg, #60a5fa 0%, #e5e7eb 50%, #fbbf24 100%);
+  }
+  input[type="range"].slider::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 17px; height: 17px; border-radius: 50%;
+    background: #fff; border: 2px solid var(--accent);
+    margin-top: -6.5px; box-shadow: 0 2px 5px rgba(0,0,0,0.45);
+  }
+  input[type="range"].slider::-moz-range-track {
+    height: 4px; border-radius: 99px; background: rgba(255,255,255,0.18);
+  }
+  input[type="range"].slider.tint-track::-moz-range-track {
+    background: linear-gradient(90deg, #60a5fa 0%, #e5e7eb 50%, #fbbf24 100%);
+  }
+  input[type="range"].slider::-moz-range-thumb {
+    width: 15px; height: 15px; border-radius: 50%; background: #fff; border: 2px solid var(--accent);
+  }
+
+  /* ── TOAST & MODALS ── */
+  .toast {
+    position: fixed;
+    left: 50%;
+    top: calc(var(--safe-t) + 56px);
+    transform: translateX(-50%) translateY(-6px);
+    padding: 6px 12px;
+    border-radius: 99px;
+    background: rgba(22,22,28,0.96);
+    border: 1px solid rgba(255,255,255,0.18);
+    color: var(--text);
+    font-size: 11.5px;
+    font-weight: 600;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.14s ease, transform 0.14s ease;
+    z-index: 80;
+    white-space: nowrap;
+    max-width: 92vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.74);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 60;
+    padding: 12px;
+    padding-bottom: calc(12px + var(--safe-b));
+  }
+  .modal-backdrop.open { display: flex; }
+  @media (min-width: 600px) { .modal-backdrop { align-items: center; } }
+  .sheet {
+    width: 100%; max-width: 460px;
+    background: #1c1c23; border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 18px; padding: 14px;
+    display: flex; flex-direction: column; gap: 11px;
+    max-height: 90dvh; overflow-y: auto;
+  }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .sheet-title { font-size: 15px; font-weight: 700; }
+  .close-x {
+    width: 30px; height: 30px; border-radius: 99px;
+    border: 1px solid var(--line); background: var(--panel-2);
+    font-size: 18px; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .export-preview {
+    width: 100%; max-height: 44dvh; object-fit: contain;
+    border-radius: 10px;
+    background:
+      linear-gradient(45deg, #25252e 25%, transparent 25%),
+      linear-gradient(-45deg, #25252e 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #25252e 75%),
+      linear-gradient(-45deg, transparent 75%, #25252e 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    background-color: #14141a;
+    border: 1px solid var(--line);
+    -webkit-touch-callout: default; user-select: auto; -webkit-user-select: auto;
+  }
+  .info-box {
+    padding: 9px 11px; border-radius: 10px;
+    background: rgba(255,255,255,0.04); border: 1px solid var(--line);
+    font-size: 11.5px; color: var(--muted); line-height: 1.45;
+  }
+  .info-box strong { color: var(--text); }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="top-group">
+      <button class="btn" id="btnAdd" type="button" title="Abrir imagen">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Foto</span>
+      </button>
+      <button class="btn icon" id="btnPaste" type="button" title="Pegar desde portapapeles">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/><path d="M12 11v6m-3-3h6"/></svg>
+      </button>
+    </div>
+
+    <div class="top-group">
+      <button class="btn icon" id="btnUndo" type="button" disabled title="Deshacer">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 1 1 0 12h-3"/></svg>
+      </button>
+      <button class="btn icon" id="btnRedo" type="button" disabled title="Rehacer">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 1 0 0 12h3"/></svg>
+      </button>
+      <button class="btn icon" id="btnCompare" type="button" disabled title="Mantén para ver original">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+      <button class="btn icon" id="btnLayers" type="button" disabled title="Panel de capas">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>
+        <span class="badge" id="layerBadge">1</span>
+      </button>
+    </div>
+
+    <div class="top-group">
+      <button class="btn violet icon" id="btnAI" type="button" title="Herramientas IA local">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8h6.1l-4.9 3.6 1.9 5.8L12 14.6 7 18.2l1.9-5.8L4 8.8h6.1z"/></svg>
+        <span class="badge ai" id="aiBadge">IA</span>
+      </button>
+      <button class="btn primary" id="btnExport" type="button" disabled>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        <span>Guardar</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- SESSION RESTORE BANNER -->
+  <div class="restore-banner" id="restoreBanner">
+    <span id="restoreText">Sesión autoguardada encontrada</span>
+    <div class="row-inline">
+      <button class="btn sm ok" type="button" id="btnRestoreYes">Recuperar</button>
+      <button class="btn sm" type="button" id="btnRestoreNo">Descartar</button>
+    </div>
+  </div>
+
+  <!-- STAGE -->
+  <main class="stage" id="stage">
+    <canvas id="glCanvas" class="hidden"></canvas>
+    <canvas id="fbCanvas" class="hidden"></canvas>
+    <canvas id="overlayCanvas" class="hidden"></canvas>
+
+    <div class="stage-hud-top">
+      <div class="stage-chip" id="hudLayerChip">Capa 1</div>
+      <div class="stage-chip" id="hudModnetChip">
+        <span>Sin fondo</span>
+        <button class="btn sm danger" type="button" id="btnClearCutout" style="height:20px; padding:0 6px; font-size:9.5px;">&times;</button>
+      </div>
+    </div>
+
+    <div class="poly-actions" id="polyActions">
+      <span id="polyCount" style="font-size:11px; color:var(--muted); padding:0 4px;">0 pts</span>
+      <button class="btn sm" type="button" id="btnPolyUndo">Quitar</button>
+      <button class="btn sm ok" type="button" id="btnPolyClose">Cerrar</button>
+      <button class="btn sm danger" type="button" id="btnPolyCancel">Cancelar</button>
+    </div>
+
+    <div class="worker-indicator" id="workerIndicator">
+      <span class="spin"></span>
+      <span id="workerText">Procesando…</span>
+    </div>
+
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+      </div>
+      <div class="empty-title">Recolor Anime Studio</div>
+      <div class="empty-sub">Capas editables reales, Anime4K WebGL2, refinador de bordes en GPU, Lazo/Polígono, Workers sin congelamientos e IA local bajo demanda.</div>
+      <div class="empty-actions">
+        <button class="btn primary" type="button" id="btnEmptyAdd">Elegir imagen</button>
+        <button class="btn" type="button" id="btnEmptyPaste">Pegar portapapeles</button>
+      </div>
+    </div>
+
+    <button class="zoom-reset" id="btnZoomReset" type="button">100%</button>
+
+    <!-- DRAWER: CAPAS -->
+    <section class="drawer" id="drawerLayers" aria-label="Capas">
+      <div class="drawer-head">
+        <div class="drawer-title">Capas editables</div>
+        <div class="row-inline">
+          <button class="btn sm primary" type="button" id="btnNewLayer">+ Capa</button>
+          <button class="close-x" type="button" data-close="drawerLayers">&times;</button>
+        </div>
+      </div>
+      <div class="drawer-body">
+        <div class="layer-list" id="layerList"></div>
+        <div class="info-box">Toca una capa para reabrirla y editar su máscara, color, brillo, contraste, matiz, opacidad o Trazos sin deshacer las demás.</div>
+      </div>
+    </section>
+
+    <!-- DRAWER: IA LOCAL -->
+    <section class="drawer" id="drawerAI" aria-label="IA local">
+      <div class="drawer-head">
+        <div class="drawer-title">IA Local (máx. 1 modelo en RAM)</div>
+        <div class="row-inline">
+          <button class="btn sm danger" type="button" id="btnFreeRAM" disabled>Liberar RAM</button>
+          <button class="close-x" type="button" data-close="drawerAI">&times;</button>
+        </div>
+      </div>
+      <div class="drawer-body">
+        <div class="ai-status-bar">
+          <div class="ai-status-top">
+            <strong id="aiLoadedLabel">Sin modelo en memoria (0 MB)</strong>
+            <span id="aiPctLabel" style="color:var(--muted);"></span>
+          </div>
+          <div id="aiStatusText" style="color:var(--muted); font-size:11px;">Lazy load: ningún modelo se descarga hasta que pulses su botón.</div>
+          <div class="progress-track" id="aiProgressTrack"><div class="progress-fill" id="aiProgressFill"></div></div>
+        </div>
+
+        <!-- SlimSAM -->
+        <div class="ai-card">
+          <div class="ai-card-head">
+            <div>
+              <div class="ai-card-title">Varita Inteligente (SlimSAM)</div>
+              <div class="ai-card-sub">Xenova/slimsam-77-uniform (q8, ~15 MB, WASM 1 hilo). Calcula embedding 1 vez y decodifica cada toque.</div>
+            </div>
+            <button class="btn sm violet" type="button" id="btnRunSlimSAM">Activar</button>
+          </div>
+          <div class="row-inline">
+            <button class="btn sm" type="button" id="btnSamReset" disabled>Reiniciar pts</button>
+            <button class="btn sm ok" type="button" id="btnSamCommit" disabled>Volcar a máscara</button>
+            <span id="samPtsInfo" style="font-size:10.5px; color:var(--muted);"></span>
+          </div>
+        </div>
+
+        <!-- MODNet -->
+        <div class="ai-card">
+          <div class="ai-card-head">
+            <div>
+              <div class="ai-card-title">Quitar Fondo (MODNet)</div>
+              <div class="ai-card-sub">Xenova/modnet (fp32, ~26 MB). Recorte suave seguro para 4 GB RAM.</div>
+            </div>
+            <button class="btn sm violet" type="button" id="btnRunModnet">Ejecutar</button>
+          </div>
+          <div class="row-inline">
+            <button class="btn sm" type="button" id="btnModnetMaskFg" disabled>Máscara personaje</button>
+            <button class="btn sm" type="button" id="btnModnetMaskBg" disabled>Máscara fondo</button>
+            <button class="btn sm ok" type="button" id="btnModnetCutout" disabled>Aplicar recorte</button>
+          </div>
+        </div>
+
+        <!-- MediaPipe -->
+        <div class="ai-card">
+          <div class="ai-card-head">
+            <div>
+              <div class="ai-card-title">Segmentación Instantánea (MediaPipe)</div>
+              <div class="ai-card-sub">selfie_multiclass_256x256.tflite. Óptima en fotos reales; apoyo rápido en anime.</div>
+            </div>
+            <button class="btn sm violet" type="button" id="btnRunMP">Segmentar</button>
+          </div>
+          <div class="chip-grid" id="mpChips">
+            <button class="chip-btn" type="button" data-mp="0" disabled>Fondo</button>
+            <button class="chip-btn" type="button" data-mp="1" disabled>Pelo</button>
+            <button class="chip-btn" type="button" data-mp="2" disabled>Piel/Cuerpo</button>
+            <button class="chip-btn" type="button" data-mp="3" disabled>Cara</button>
+            <button class="chip-btn" type="button" data-mp="4" disabled>Ropa</button>
+            <button class="chip-btn" type="button" data-mp="5" disabled>Accesorios</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DRAWER: REFINADOR GPU + DESPECKLE -->
+    <section class="drawer" id="drawerRefine" aria-label="Refinador de máscara">
+      <div class="drawer-head">
+        <div class="drawer-title">Refinador GPU y limpieza</div>
+        <div class="row-inline">
+          <button class="btn sm" type="button" id="btnResetRefine">Reset</button>
+          <button class="close-x" type="button" data-close="drawerRefine">&times;</button>
+        </div>
+      </div>
+      <div class="drawer-body">
+        <div class="grid-3">
+          <div class="field">
+            <div class="mini-label"><span>Erosión/Dilat.</span><strong id="refMorphVal">0 px</strong></div>
+            <input class="slider" id="refMorphSlider" type="range" min="-5" max="5" step="1" value="0">
+          </div>
+          <div class="field">
+            <div class="mini-label"><span>Pluma</span><strong id="refFeatherVal">0 px</strong></div>
+            <input class="slider" id="refFeatherSlider" type="range" min="0" max="8" step="0.5" value="0">
+          </div>
+          <div class="field">
+            <div class="mini-label"><span>Bilateral</span><strong id="refBilatVal">0%</strong></div>
+            <input class="slider" id="refBilatSlider" type="range" min="0" max="100" step="1" value="0">
+          </div>
+        </div>
+        <div class="ai-card">
+          <div class="ai-card-head">
+            <div>
+              <div class="ai-card-title">Borrador automático de manchas (Despeckle)</div>
+              <div class="ai-card-sub">Ejecutado en Worker: elimina islas menores a N px y rellena micro-huecos internos.</div>
+            </div>
+            <button class="btn sm primary" type="button" id="btnRunDespeckle">Limpiar</button>
+          </div>
+          <div class="field">
+            <div class="mini-label"><span>Tamaño mínimo de isla / hueco (N)</span><strong id="despeckleVal">24 px</strong></div>
+            <input class="slider" id="despeckleSlider" type="range" min="4" max="400" step="4" value="24">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DRAWER: ANIME4K -->
+    <section class="drawer" id="drawerA4K" aria-label="Anime4K WebGL2">
+      <div class="drawer-head">
+        <div class="drawer-title">Anime4K WebGL2 (0 MB descarga)</div>
+        <div class="row-inline">
+          <button class="pill-toggle" type="button" id="btnA4KToggle">Off</button>
+          <button class="close-x" type="button" data-close="drawerA4K">&times;</button>
+        </div>
+      </div>
+      <div class="drawer-body">
+        <div class="info-box">Pipeline clásico sin CNN en GPU Mali-G72: <strong>Clamp Highlights → DoG → Bilateral Denoise → DarkLines → ThinLines → Upscale x2</strong>.</div>
+        <div class="grid-2">
+          <div class="field">
+            <div class="mini-label"><span>Denoise bilateral</span><strong id="a4kDenoiseVal">35%</strong></div>
+            <input class="slider" id="a4kDenoiseSlider" type="range" min="0" max="100" step="1" value="35">
+          </div>
+          <div class="field">
+            <div class="mini-label"><span>DarkLines (oscurecer)</span><strong id="a4kDarkVal">40%</strong></div>
+            <input class="slider" id="a4kDarkSlider" type="range" min="0" max="100" step="1" value="40">
+          </div>
+          <div class="field">
+            <div class="mini-label"><span>ThinLines (afinar)</span><strong id="a4kThinVal">25%</strong></div>
+            <input class="slider" id="a4kThinSlider" type="range" min="0" max="100" step="1" value="25">
+          </div>
+          <div class="field">
+            <div class="mini-label"><span>Nitidez DoG</span><strong id="a4kSharpVal">45%</strong></div>
+            <input class="slider" id="a4kSharpSlider" type="range" min="0" max="100" step="1" value="45">
+          </div>
+        </div>
+        <div class="row-inline">
+          <span style="font-size:11px; color:var(--muted);">Vista previa:</span>
+          <button class="pill-toggle on" type="button" data-a4k-prev="1">Limpieza x1</button>
+          <button class="pill-toggle" type="button" data-a4k-prev="2">Upscale x2</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="brush-cursor" id="brushCursor"></div>
+
+  <!-- BOTTOM DOCK -->
+  <section class="dock">
+
+    <!-- Row 1: All tools -->
+    <div class="row-tools">
+      <div class="tool-seg" role="group" aria-label="Herramientas">
+        <button class="tool-btn active" type="button" data-tool="brush">Pincel</button>
+        <button class="tool-btn" type="button" data-tool="wand">Varita</button>
+        <button class="tool-btn" type="button" data-tool="lasso">Lazo</button>
+        <button class="tool-btn" type="button" data-tool="poly">Políg.</button>
+        <button class="tool-btn" type="button" data-tool="erase">Borrar</button>
+        <button class="tool-btn" type="button" data-tool="sam" title="Varita Inteligente SlimSAM">SAM</button>
+      </div>
+
+      <button class="pill-toggle" id="btnOpenRefine" type="button" title="Refinar bordes y despeckle">Bordes</button>
+      <button class="pill-toggle" id="btnOpenA4K" type="button" title="Anime4K WebGL2">4K</button>
+      <button class="pill-toggle on" id="btnInk" type="button" title="Proteger líneas de tinta oscuras">Trazos</button>
+    </div>
+
+    <!-- Row 2: Contextual controls -->
+    <div class="row-subtool">
+      <div class="adaptive-wrap" id="adaptiveWrap">
+        <div class="mini-label">
+          <span id="adaptiveLabel">Tamaño</span>
+          <strong id="adaptiveVal">28 px</strong>
+        </div>
+        <input class="slider" id="adaptiveSlider" type="range" min="6" max="120" step="1" value="28">
+      </div>
+
+      <!-- Wand mode toggles -->
+      <button class="pill-toggle on hidden" id="btnWandMode" type="button" title="Contigua o Global">Contigua</button>
+      <button class="pill-toggle hidden" id="btnWandRestrict" type="button" title="Limitar a la máscara actual">En másc.</button>
+
+      <!-- Add / Sub for Lasso, Poly & SAM -->
+      <div class="tool-seg hidden" id="boolSeg">
+        <button class="pill-toggle pos on" id="btnBoolAdd" type="button" style="height:26px; border:0;">+ Sumar</button>
+        <button class="pill-toggle neg" id="btnBoolSub" type="button" style="height:26px; border:0;">− Restar</button>
+      </div>
+
+      <button class="pill-toggle" id="btnInvertMask" type="button" disabled title="Invertir máscara de la capa">Invertir</button>
+      <button class="btn sm danger icon" id="btnClearMask" type="button" disabled title="Limpiar máscara actual" style="width:30px; height:30px;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+      </button>
+    </div>
+
+    <!-- Row 3: Organic Presets -->
+    <div class="row-presets" id="presetsRow">
+      <button class="preset-btn selected" type="button" data-preset="black">
+        <span class="dot" style="background:linear-gradient(135deg,#0c0e14,#252a36,#555d70);"></span>
+        <span>Negro</span>
+      </button>
+      <button class="preset-btn" type="button" data-preset="white">
+        <span class="dot" style="background:linear-gradient(135deg,#bcc7da,#f1f3f8,#ffffff);"></span>
+        <span>Blanco</span>
+      </button>
+      <button class="preset-btn swatch-only" type="button" data-preset="red" title="Rojo"><span class="dot" style="background:#d92b43;"></span></button>
+      <button class="preset-btn swatch-only" type="button" data-preset="blue" title="Azul"><span class="dot" style="background:#2663e0;"></span></button>
+      <button class="preset-btn swatch-only" type="button" data-preset="sky" title="Celeste"><span class="dot" style="background:#38a5ea;"></span></button>
+      <button class="preset-btn swatch-only" type="button" data-preset="green" title="Verde"><span class="dot" style="background:#22a06b;"></span></button>
+      <button class="preset-btn swatch-only" type="button" data-preset="pink" title="Rosa"><span class="dot" style="background:#e65f9b;"></span></button>
+      <button class="preset-btn swatch-only" type="button" data-preset="purple" title="Violeta"><span class="dot" style="background:#7c4de0;"></span></button>
+      <button class="preset-btn swatch-only" type="button" data-preset="yellow" title="Amarillo"><span class="dot" style="background:#e8b923;"></span></button>
+      <button class="preset-btn swatch-only" type="button" data-preset="orange" title="Naranja"><span class="dot" style="background:#e67428;"></span></button>
+      <label class="color-pick-label" id="customPickLabel">
+        <span class="dot" id="customDot" style="background:#14b8a6;"></span>
+        <span>+ Color</span>
+        <input type="color" id="customColor" value="#14b8a6">
+      </label>
+    </div>
+
+    <!-- Row 4: Sliders -->
+    <div class="row-adjust">
+      <div class="adj-col">
+        <div class="mini-label"><span>Brillo</span><strong id="brightVal">0</strong></div>
+        <input class="slider" id="brightSlider" type="range" min="-100" max="100" step="1" value="0">
+      </div>
+      <div class="adj-col">
+        <div class="mini-label"><span>Contraste</span><strong id="contrastVal">0</strong></div>
+        <input class="slider" id="contrastSlider" type="range" min="-100" max="100" step="1" value="0">
+      </div>
+      <div class="adj-col">
+        <div class="mini-label"><span>Matiz</span><strong id="tintVal">Frío</strong></div>
+        <input class="slider tint-track" id="tintSlider" type="range" min="-100" max="100" step="1" value="-30">
+      </div>
+    </div>
+  </section>
+</div>
+
+<input class="sr-only" id="fileInput" type="file" accept="image/*">
+<div class="toast" id="toast"></div>
+
+<!-- EXPORT OPTIONS + RESULT MODAL -->
+<div class="modal-backdrop" id="exportModal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div class="sheet-title">Exportar PNG</div>
+      <button class="close-x" type="button" id="btnCloseExport">&times;</button>
+    </div>
+
+    <div class="ai-card">
+      <div class="mini-label"><span>Modo Anime4K al exportar</span><strong id="expA4KLabel">Desactivado</strong></div>
+      <div class="row-inline">
+        <button class="pill-toggle on" type="button" data-exp-a4k="0">Off</button>
+        <button class="pill-toggle" type="button" data-exp-a4k="1">Limpieza x1</button>
+        <button class="pill-toggle" type="button" data-exp-a4k="2">Upscale x2</button>
+      </div>
+      <div class="info-box" id="expResInfo" style="margin-top:2px;"></div>
+    </div>
+
+    <div class="ai-card" id="expModnetCard">
+      <div class="row-inline" style="justify-content:space-between;">
+        <span style="font-weight:700; font-size:12px;">Incluir recorte transparente MODNet</span>
+        <button class="pill-toggle" type="button" id="btnExpCutout" disabled>No disp.</button>
+      </div>
+    </div>
+
+    <div class="row-inline">
+      <button class="btn primary" type="button" id="btnDoExport" style="flex:1; height:40px;">Generar PNG</button>
+      <button class="btn" type="button" id="btnDoCopy" style="flex:1; height:40px;">Copiar</button>
+    </div>
+
+    <div id="resultSection" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+      <img id="resultImg" class="export-preview" alt="Resultado PNG">
+      <div class="info-box" id="resultMeta"></div>
+      <div class="row-inline">
+        <a class="btn ok" id="resultDownload" download="recolor.png" style="flex:1; height:40px;">Descargar PNG</a>
+        <button class="btn" type="button" id="btnCloseExport2" style="height:40px;">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ───────────────────────────────────────────────────────────────
+   * 1. CONSTANTS & PRESETS (Galaxy A50 / 4 GB RAM safe caps)
+   * ─────────────────────────────────────────────────────────────── */
+  const PRESETS = {
+    black:  { name: 'Negro',    mode: 0, hex: '#1e212a', tint: -30, bright: 0, contrast: 10 },
+    white:  { name: 'Blanco',   mode: 1, hex: '#f0f2f7', tint: -30, bright: 0, contrast: 5  },
+    red:    { name: 'Rojo',     mode: 2, hex: '#d92b43', tint: -15, bright: 0, contrast: 5  },
+    blue:   { name: 'Azul',     mode: 2, hex: '#2663e0', tint: -25, bright: 0, contrast: 5  },
+    sky:    { name: 'Celeste',  mode: 2, hex: '#38a5ea', tint: -20, bright: 0, contrast: 0  },
+    green:  { name: 'Verde',    mode: 2, hex: '#22a06b', tint: -15, bright: 0, contrast: 5  },
+    pink:   { name: 'Rosa',     mode: 2, hex: '#e65f9b', tint: -10, bright: 0, contrast: 0  },
+    purple: { name: 'Violeta',  mode: 2, hex: '#7c4de0', tint: -20, bright: 0, contrast: 5  },
+    yellow: { name: 'Amarillo', mode: 2, hex: '#e8b923', tint: 25,  bright: 0, contrast: 0  },
+    orange: { name: 'Naranja',  mode: 2, hex: '#e67428', tint: 20,  bright: 0, contrast: 5  },
+  };
+
+  const IS_MOBILE = /Android|iP(hone|ad|od)/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const GPU_MAX_EDGE = IS_MOBILE ? 1600 : 1920;
+  const MASK_MAX_EDGE = IS_MOBILE ? 1024 : 1280;
+  const EXPORT_MAX_EDGE = IS_MOBILE ? 4096 : 6400;
+  const EXPORT_MAX_PIXELS = IS_MOBILE ? 16000000 : 32000000;
+  const MAX_UNDO = 10;
+
+  const TRANSFORMERS_CDN = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3/dist/transformers.min.js';
+  const MEDIAPIPE_BUNDLE_CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304/vision_bundle.mjs';
+  const MEDIAPIPE_WASM_CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304/wasm';
+  const MEDIAPIPE_MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite';
+  const MP_LABELS = ['Fondo', 'Pelo', 'Piel/Cuerpo', 'Cara', 'Ropa', 'Accesorios'];
+
+  /* ───────────────────────────────────────────────────────────────
+   * 2. STATE (Real editable layers + non-destructive GPU pipeline)
+   * ─────────────────────────────────────────────────────────────── */
+  const state = {
+    file: null,
+    fileName: 'imagen.png',
+    fileMime: 'image/png',
+    natW: 0, natH: 0,
+    dispW: 0, dispH: 0,
+    maskW: 0, maskH: 0,
+
+    // Real editable layers (bottom -> top)
+    layers: [],
+    activeLayerId: null,
+    layerCounter: 1,
+
+    // Cached pixel buffers at maskW×maskH
+    origRGBA: null,
+    workRGBA: null,
+    workL: null, workA: null, workB: null,
+
+    // History snapshots
+    undoStack: [],
+    redoStack: [],
+
+    // Tools
+    tool: 'brush', // 'brush' | 'wand' | 'lasso' | 'poly' | 'erase' | 'sam'
+    brushSize: 28,
+    wandTol: 36,
+    wandGlobal: false,
+    wandRestrict: false,
+    boolMode: 'add', // 'add' | 'sub'
+    despeckleN: 24,
+
+    // Lasso / Polygon active path (mask coordinates)
+    lassoPts: [],
+    polyPts: [],
+
+    // GPU Refiner (active global or per-layer; stored per-layer)
+    // Anime4K
+    a4k: {
+      enabled: false,
+      previewScale: 1, // 1 | 2
+      exportScale: 0,  // 0 (off) | 1 | 2
+      denoise: 35,
+      dark: 40,
+      thin: 25,
+      sharp: 45,
+    },
+
+    // AI / Cutout state (max 1 model in RAM)
+    ai: {
+      activeKind: null, // 'sam' | 'modnet' | 'mp' | null
+      busy: false,
+      libTF: null,
+      model: null,
+      processor: null,
+      mpSegmenter: null,
+      samEmbeddings: null,
+      samImageInputs: null,
+      samOrigSize: null,
+      samReshapedSize: null,
+      samPoints: [], // [{ x, y, label }] in mask coords
+      samPreviewMask: null,
+      modnetAlpha: null, // Uint8Array at maskW×maskH
+      cutoutEnabled: false,
+      expUseCutout: false,
+      mpCatMask: null,
+      mpMaskW: 0,
+      mpMaskH: 0,
+      mpSelectedCats: new Set(),
+    },
+
+    showOriginal: false,
+    view: { scale: 1, tx: 0, ty: 0, fitW: 300, fitH: 300 },
+    lastResultUrl: null,
+    lastResultBlob: null,
+    idbReady: false,
+    pendingRestore: null,
+    workDirty: false,
+  };
+
+  /* ───────────────────────────────────────────────────────────────
+   * 3. DOM REFS & HELPERS
+   * ─────────────────────────────────────────────────────────────── */
+  const $ = id => document.getElementById(id);
+  const stage = $('stage');
+  const glCanvas = $('glCanvas');
+  const fbCanvas = $('fbCanvas');
+  const overlayCanvas = $('overlayCanvas');
+  const overlayCtx = overlayCanvas.getContext('2d');
+  const emptyState = $('emptyState');
+  const brushCursor = $('brushCursor');
+  const fileInput = $('fileInput');
+  const toastEl = $('toast');
+  const workerIndicator = $('workerIndicator');
+  const workerText = $('workerText');
+
+  const btnAdd = $('btnAdd'), btnEmptyAdd = $('btnEmptyAdd');
+  const btnPaste = $('btnPaste'), btnEmptyPaste = $('btnEmptyPaste');
+  const btnUndo = $('btnUndo'), btnRedo = $('btnRedo');
+  const btnCompare = $('btnCompare');
+  const btnLayers = $('btnLayers'), layerBadge = $('layerBadge');
+  const btnAI = $('btnAI'), aiBadge = $('aiBadge');
+  const btnExport = $('btnExport');
+  const btnZoomReset = $('btnZoomReset');
+
+  const adaptiveWrap = $('adaptiveWrap');
+  const adaptiveLabel = $('adaptiveLabel');
+  const adaptiveVal = $('adaptiveVal');
+  const adaptiveSlider = $('adaptiveSlider');
+  const btnWandMode = $('btnWandMode');
+  const btnWandRestrict = $('btnWandRestrict');
+  const boolSeg = $('boolSeg');
+  const btnBoolAdd = $('btnBoolAdd');
+  const btnBoolSub = $('btnBoolSub');
+  const btnInk = $('btnInk');
+  const btnInvertMask = $('btnInvertMask');
+  const btnClearMask = $('btnClearMask');
+
+  const brightSlider = $('brightSlider'), contrastSlider = $('contrastSlider'), tintSlider = $('tintSlider');
+  const brightVal = $('brightVal'), contrastVal = $('contrastVal'), tintVal = $('tintVal');
+  const customColor = $('customColor'), customDot = $('customDot'), customPickLabel = $('customPickLabel');
+
+  const hudLayerChip = $('hudLayerChip');
+  const hudModnetChip = $('hudModnetChip');
+  const polyActions = $('polyActions');
+  const polyCount = $('polyCount');
+
+  let toastTimer = 0;
+  function showToast(msg, ms = 2100) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
+  }
+
+  let busyCount = 0;
+  function setBusy(on, label = 'Procesando…') {
+    busyCount = Math.max(0, busyCount + (on ? 1 : -1));
+    workerText.textContent = label;
+    workerIndicator.classList.toggle('show', busyCount > 0);
+  }
+
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  function uid() { return 'L' + Date.now().toString(36) + (state.layerCounter++).toString(36); }
+  function debounce(fn, wait) {
+    let t = 0;
+    return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), wait); };
+  }
+
+  function hexToRgb01(hex) {
+    const h = (hex || '#1e212a').replace('#', '');
+    const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+  }
+
+  function getActiveLayer() {
+    if (!state.layers.length) return null;
+    let L = state.layers.find(x => x.id === state.activeLayerId);
+    if (!L) { L = state.layers[state.layers.length - 1]; state.activeLayerId = L.id; }
+    return L;
+  }
+
+  function tintText(v) { return v <= -20 ? 'Frío' : (v >= 20 ? 'Cálido' : 'Neutro'); }
+
+  function maskHasAnyPixel(m) {
+    if (!m) return false;
+    for (let i = 0; i < m.length; i += 4) if (m[i] > 8) return true;
+    for (let i = 0; i < m.length; i++) if (m[i] > 8) return true;
+    return false;
+  }
+
+  function createEmptyLayer(presetKey = 'black') {
+    const p = PRESETS[presetKey] || PRESETS.black;
+    const len = state.maskW * state.maskH;
+    return {
+      id: uid(),
+      name: `Capa ${state.layers.length + 1} · ${p.name}`,
+      visible: true,
+      opacity: 100,
+      inverted: false,
+      maskBytes: new Uint8Array(len),
+      hasPixels: false,
+      presetKey,
+      customHex: '#14b8a6',
+      mode: p.mode,
+      targetRGB: hexToRgb01(p.hex),
+      bright: p.bright,
+      contrast: p.contrast,
+      tint: p.tint,
+      inkLock: true,
+      p5: 0.12,
+      p95: 0.88,
+      morph: 0,    // -5..5 px
+      feather: 0,  // 0..8 px
+      bilat: 0,    // 0..100
+    };
+  }
+
+  /* ───────────────────────────────────────────────────────────────
+   * 4. INLINE WEB WORKER (Blob URL, Transferable ArrayBuffers)
+   *    Handles: RGB↔Oklab, P5-P95, Contiguous/Global Wand,
+   *             rebuildWorkBufferFromBaked, Despeckle, Polygon raster
+   * ─────────────────────────────────────────────────────────────── */
+  const WORKER_SRC = `
+  'use strict';
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+  function srgbToLin(c) { return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+  function linToSrgb(c) {
+    c = c < 0 ? 0 : (c > 1 ? 1 : c);
+    return c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
+  }
+  function rgbToLab(r, g, b) {
+    const lr = srgbToLin(r), lg = srgbToLin(g), lb = srgbToLin(b);
+    const l = Math.cbrt(Math.max(0, 0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb));
+    const m = Math.cbrt(Math.max(0, 0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb));
+    const s = Math.cbrt(Math.max(0, 0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb));
+    return [
+      0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+      1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+      0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s
+    ];
+  }
+  function labToRgb(L, a, b) {
+    const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+    const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+    const s_ = L - 0.0894841775 * a - 1.2914855480 * b;
+    const l = l_ * l_ * l_, m = m_ * m_ * m_, s = s_ * s_ * s_;
+    return [
+      linToSrgb( 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+      linToSrgb(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
+      linToSrgb(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)
+    ];
+  }
+  function recolorPixel(r0, g0, b0, L) {
+    const lab = rgbToLab(r0, g0, b0);
+    const oL = lab[0], oA = lab[1], oB = lab[2];
+    const span = Math.max(0.08, L.p95 - L.p5);
+    const tRaw = (oL - L.p5) / span;
+    const origC = Math.hypot(oA, oB);
+    const uBr = L.bright / 100, uCo = L.contrast / 100, uTi = L.tint / 100;
+    const gamma = Math.pow(2, -uBr * 0.75);
+    let t = Math.pow(clamp(tRaw, 0, 1), gamma);
+    const k = Math.exp(uCo * 0.75);
+    t = clamp((t - 0.5) * k + 0.5, 0, 1);
+    const glint = clamp((tRaw - 1) * 1.4, 0, 1);
+    let lOut, aOut, bOut;
+
+    if (L.mode === 0) {
+      const L0 = clamp(0.145 + uBr * 0.085 - uCo * 0.05, 0.06, 0.28);
+      const L1 = clamp(0.255 + uBr * 0.085, 0.16, 0.40);
+      const L2 = clamp(0.415 + uBr * 0.085 + uCo * 0.05, 0.30, 0.62);
+      lOut = clamp((t < 0.55 ? L0 + (L1 - L0) * (t / 0.55) : L1 + (L2 - L1) * ((t - 0.55) / 0.45)) + glint * 0.08, 0.05, 0.72);
+      const cx = uTi < 0 ? -0.004 * (-uTi) : 0.011 * uTi;
+      const cy = uTi < 0 ? -0.022 * (-uTi) : 0.016 * uTi;
+      const w = 1 - 0.25 * t;
+      aOut = cx * w; bOut = cy * w;
+    } else if (L.mode === 1) {
+      const L0 = clamp(0.77 + uBr * 0.055 - uCo * 0.07, 0.58, 0.90);
+      const L1 = clamp(0.945 + uBr * 0.025, 0.84, 0.985);
+      const L2 = clamp(0.995 + uBr * 0.005, 0.95, 1);
+      lOut = clamp((t < 0.55 ? L0 + (L1 - L0) * (t / 0.55) : L1 + (L2 - L1) * ((t - 0.55) / 0.45)) + glint * 0.03, 0.55, 1);
+      const sx = uTi < 0 ? -0.005 * (-uTi) : 0.007 * uTi;
+      const sy = uTi < 0 ? -0.030 * (-uTi) : 0.028 * uTi;
+      const w = Math.pow(1 - t, 1.25);
+      aOut = sx * w; bOut = sy * w;
+    } else {
+      const tlab = rgbToLab(L.targetRGB[0], L.targetRGB[1], L.targetRGB[2]);
+      const tL = tlab[0], ta = tlab[1], tb = tlab[2];
+      const tC = Math.hypot(ta, tb), tH = Math.atan2(tb, ta);
+      const L0 = clamp(tL * 0.62 + uBr * 0.095 - uCo * 0.08, 0.14, 0.72);
+      const L1 = clamp(tL + uBr * 0.095, 0.22, 0.92);
+      const L2 = clamp(tL + (0.96 - tL) * 0.42 + uBr * 0.095 + uCo * 0.048, 0.35, 0.99);
+      lOut = clamp((t < 0.55 ? L0 + (L1 - L0) * (t / 0.55) : L1 + (L2 - L1) * ((t - 0.55) / 0.45)) + glint * 0.06, 0.1, 0.99);
+      const h = tH + uTi * 0.22 * (1 - t) - uTi * 0.10 * t;
+      const cMul = t < 0.55 ? 1.12 - 0.12 * (t / 0.55) : 1.0 - 0.30 * ((t - 0.55) / 0.45);
+      const C = Math.min(0.32, tC * cMul);
+      aOut = Math.cos(h) * C; bOut = Math.sin(h) * C;
+    }
+    const rgb = labToRgb(lOut, aOut, bOut);
+    const dark = 1 - clamp((oL - 0.11) / 0.20, 0, 1);
+    const neut = 1 - clamp((origC - 0.04) / 0.10, 0, 1);
+    const prot = L.inkLock ? dark * neut * 0.93 : 0;
+    return [rgb[0], rgb[1], rgb[2], 1 - prot];
+  }
+
+  function calcPercentiles(mask, Larr, Aarr, Barr, inkLock, inverted) {
+    const bins = new Int32Array(256);
+    const len = mask.length;
+    const step = Math.max(1, Math.floor(len / 18000));
+    let count = 0, anyMask = false;
+    for (let i = 0; i < len; i += step) {
+      const mv = inverted ? (255 - mask[i]) : mask[i];
+      if (mv < 120) continue;
+      anyMask = true;
+      const l = Larr[i];
+      const c = Math.hypot(Aarr[i], Barr[i]);
+      if (inkLock && l < 0.24 && c < 0.065) continue;
+      bins[clamp(Math.round(l * 255), 0, 255)]++;
+      count++;
+    }
+    if (!anyMask) {
+      for (let i = 0; i < len; i++) {
+        if (mask[i] > 10) { anyMask = true; break; }
+      }
+    }
+    if (count < 16) return { p5: 0.12, p95: 0.88, hasPixels: anyMask };
+    const t5 = Math.floor(count * 0.05);
+    const t95 = Math.floor(count * 0.95);
+    let acc = 0, p5 = 0.12, p95 = 0.88;
+    for (let b = 0; b < 256; b++) { acc += bins[b]; if (acc >= t5) { p5 = b / 255; break; } }
+    acc = 0;
+    for (let b = 0; b < 256; b++) { acc += bins[b]; if (acc >= t95) { p95 = b / 255; break; } }
+    if (p95 - p5 < 0.10) {
+      const mid = (p5 + p95) / 2;
+      p5 = clamp(mid - 0.12, 0.02, 0.78);
+      p95 = clamp(mid + 0.12, 0.22, 0.99);
+    }
+    return { p5, p95, hasPixels: anyMask };
+  }
+
+  function cleanComponents(mask, W, H, minSize, targetVal) {
+    const len = W * H;
+    const vis = new Uint8Array(len);
+    const queue = new Int32Array(len);
+    let changed = 0;
+    for (let i = 0; i < len; i++) {
+      const isOn = mask[i] >= 128;
+      if (isOn !== targetVal || vis[i]) continue;
+      let head = 0, tail = 0;
+      queue[tail++] = i;
+      vis[i] = 1;
+      while (head < tail) {
+        const idx = queue[head++];
+        const x = idx % W, y = (idx - x) / W;
+        if (x > 0) { const n = idx - 1; if (!vis[n] && ((mask[n] >= 128) === targetVal)) { vis[n] = 1; queue[tail++] = n; } }
+        if (x < W - 1) { const n = idx + 1; if (!vis[n] && ((mask[n] >= 128) === targetVal)) { vis[n] = 1; queue[tail++] = n; } }
+        if (y > 0) { const n = idx - W; if (!vis[n] && ((mask[n] >= 128) === targetVal)) { vis[n] = 1; queue[tail++] = n; } }
+        if (y < H - 1) { const n = idx + W; if (!vis[n] && ((mask[n] >= 128) === targetVal)) { vis[n] = 1; queue[tail++] = n; } }
+      }
+      if (tail <= minSize) {
+        const fill = targetVal ? 0 : 255;
+        for (let k = 0; k < tail; k++) mask[queue[k]] = fill;
+        changed += tail;
+      }
+    }
+    return changed;
+  }
+
+  self.onmessage = (e) => {
+    const msg = e.data;
+    const { id, type } = msg;
+    try {
+      if (type === 'rgbToOklab') {
+        const rgba = new Uint8ClampedArray(msg.rgba);
+        const len = rgba.length >> 2;
+        const L = new Float32Array(len);
+        const A = new Float32Array(len);
+        const B = new Float32Array(len);
+        for (let i = 0, p = 0; i < len; i++, p += 4) {
+          const lab = rgbToLab(rgba[p] / 255, rgba[p + 1] / 255, rgba[p + 2] / 255);
+          L[i] = lab[0]; A[i] = lab[1]; B[i] = lab[2];
+        }
+        self.postMessage({ id, ok: true, L: L.buffer, A: A.buffer, B: B.buffer }, [L.buffer, A.buffer, B.buffer]);
+      }
+      else if (type === 'percentiles') {
+        const mask = new Uint8Array(msg.mask);
+        const L = new Float32Array(msg.L);
+        const A = new Float32Array(msg.A);
+        const B = new Float32Array(msg.B);
+        const res = calcPercentiles(mask, L, A, B, msg.inkLock, msg.inverted);
+        self.postMessage({ id, ok: true, ...res });
+      }
+      else if (type === 'rebuildWork') {
+        const orig = new Uint8ClampedArray(msg.origRGBA);
+        const W = msg.W, H = msg.H, len = W * H;
+        const buf = new Uint8ClampedArray(orig);
+        const layers = msg.layers || [];
+        for (let li = 0; li < layers.length; li++) {
+          const lay = layers[li];
+          if (!lay.visible || lay.opacity <= 0) continue;
+          const m = new Uint8Array(lay.maskBytes);
+          const op = lay.opacity / 100;
+          const inv = !!lay.inverted;
+          for (let i = 0, p = 0; i < len; i++, p += 4) {
+            const mv = (inv ? (255 - m[i]) : m[i]) / 255;
+            if (mv <= 0.002) continue;
+            const rec = recolorPixel(buf[p] / 255, buf[p + 1] / 255, buf[p + 2] / 255, lay);
+            const eff = mv * rec[3] * op;
+            buf[p]   = Math.round(buf[p]   + (rec[0] * 255 - buf[p])   * eff);
+            buf[p+1] = Math.round(buf[p+1] + (rec[1] * 255 - buf[p+1]) * eff);
+            buf[p+2] = Math.round(buf[p+2] + (rec[2] * 255 - buf[p+2]) * eff);
+          }
+        }
+        const L = new Float32Array(len);
+        const A = new Float32Array(len);
+        const B = new Float32Array(len);
+        for (let i = 0, p = 0; i < len; i++, p += 4) {
+          const lab = rgbToLab(buf[p] / 255, buf[p + 1] / 255, buf[p + 2] / 255);
+          L[i] = lab[0]; A[i] = lab[1]; B[i] = lab[2];
+        }
+        self.postMessage(
+          { id, ok: true, workRGBA: buf.buffer, L: L.buffer, A: A.buffer, B: B.buffer },
+          [buf.buffer, L.buffer, A.buffer, B.buffer]
+        );
+      }
+      else if (type === 'wand') {
+        const W = msg.W, H = msg.H, len = W * H;
+        const m = new Uint8Array(msg.mask);
+        const Larr = new Float32Array(msg.L);
+        const Aarr = new Float32Array(msg.A);
+        const Barr = new Float32Array(msg.B);
+        const x0 = clamp(Math.round(msg.sx), 0, W - 1);
+        const y0 = clamp(Math.round(msg.sy), 0, H - 1);
+        const seed = y0 * W + x0;
+        const sL = Larr[seed], sA = Aarr[seed], sB = Barr[seed];
+        const tol = 0.03 + (msg.tol / 100) * 0.27;
+        const tol2 = tol * tol;
+        const inkLock = !!msg.inkLock;
+        const globalMode = !!msg.globalMode;
+        const restrict = !!msg.restrict;
+        const seedIsInk = sL < 0.20 && Math.hypot(sA, sB) < 0.055;
+        let minX = W, maxX = 0, minY = H, maxY = 0, filled = 0;
+
+        if (globalMode) {
+          const out = restrict ? new Uint8Array(len) : m;
+          const prevMask = restrict ? m : null;
+          for (let i = 0; i < len; i++) {
+            if (restrict && prevMask[i] < 16) continue;
+            const nl = Larr[i], na = Aarr[i], nb = Barr[i];
+            if (inkLock && !seedIsInk && nl < 0.20 && Math.hypot(na, nb) < 0.055) continue;
+            const dl = nl - sL, da = na - sA, db = nb - sB;
+            if (dl * dl + da * da + db * db <= tol2) {
+              out[i] = 255;
+              filled++;
+              const x = i % W, y = (i - x) / W;
+              if (x < minX) minX = x; if (x > maxX) maxX = x;
+              if (y < minY) minY = y; if (y > maxY) maxY = y;
+            }
+          }
+          const finalMask = restrict ? out : m;
+          if (filled === 0) { minX = maxX = x0; minY = maxY = y0; }
+          const pct = calcPercentiles(finalMask, Larr, Aarr, Barr, inkLock, !!msg.inverted);
+          self.postMessage({ id, ok: true, mask: finalMask.buffer, filled, minX, minY, maxX, maxY, ...pct }, [finalMask.buffer]);
+        } else {
+          const baseCopy = restrict ? m.slice() : null;
+          const out = restrict ? new Uint8Array(len) : m;
+          const visited = new Uint8Array(len);
+          const q = new Int32Array(len);
+          let head = 0, tail = 0;
+          if (!restrict || baseCopy[seed] >= 16) {
+            q[tail++] = seed; visited[seed] = 1;
+          }
+          while (head < tail) {
+            const idx = q[head++];
+            out[idx] = 255; filled++;
+            const x = idx % W, y = (idx - x) / W;
+            if (x < minX) minX = x; if (x > maxX) maxX = x;
+            if (y < minY) minY = y; if (y > maxY) maxY = y;
+            const tryNb = (ni) => {
+              if (visited[ni]) return;
+              if (restrict && baseCopy[ni] < 16) { visited[ni] = 1; return; }
+              const nl = Larr[ni], na = Aarr[ni], nb = Barr[ni];
+              if (inkLock && !seedIsInk && nl < 0.20 && Math.hypot(na, nb) < 0.055) { visited[ni] = 1; return; }
+              const dl = nl - sL, da = na - sA, db = nb - sB;
+              if (dl * dl + da * da + db * db <= tol2) { visited[ni] = 1; q[tail++] = ni; }
+            };
+            if (x > 0) tryNb(idx - 1);
+            if (x < W - 1) tryNb(idx + 1);
+            if (y > 0) tryNb(idx - W);
+            if (y < H - 1) tryNb(idx + W);
+          }
+          if (filled > 0) {
+            const fx0 = Math.max(1, minX - 1), fy0 = Math.max(1, minY - 1);
+            const fx1 = Math.min(W - 2, maxX + 1), fy1 = Math.min(H - 2, maxY + 1);
+            for (let y = fy0; y <= fy1; y++) {
+              const row = y * W;
+              for (let x = fx0; x <= fx1; x++) {
+                const idx = row + x;
+                if (out[idx] > 0 || (restrict && baseCopy[idx] < 16)) continue;
+                if (!visited[idx - 1] && !visited[idx + 1] && !visited[idx - W] && !visited[idx + W]) continue;
+                if (inkLock && !seedIsInk && Larr[idx] < 0.20 && Math.hypot(Aarr[idx], Barr[idx]) < 0.055) continue;
+                out[idx] = 135;
+              }
+            }
+            minX = fx0; minY = fy0; maxX = fx1; maxY = fy1;
+          } else { minX = maxX = x0; minY = maxY = y0; }
+          const pct = calcPercentiles(out, Larr, Aarr, Barr, inkLock, !!msg.inverted);
+          self.postMessage({ id, ok: true, mask: out.buffer, filled, minX, minY, maxX, maxY, ...pct }, [out.buffer]);
+        }
+      }
+      else if (type === 'despeckle') {
+        const W = msg.W, H = msg.H;
+        const m = new Uint8Array(msg.mask);
+        const minSize = Math.max(1, msg.minSize | 0);
+        const removed = cleanComponents(m, W, H, minSize, true);
+        const filled = cleanComponents(m, W, H, minSize, false);
+        self.postMessage({ id, ok: true, mask: m.buffer, removed, filled }, [m.buffer]);
+      }
+      else {
+        throw new Error('Operación desconocida: ' + type);
+      }
+    } catch (err) {
+      self.postMessage({ id, ok: false, error: err && err.message ? err.message : String(err) });
+    }
+  };`;
+
+  const workerRPC = (() => {
+    let worker = null;
+    let blobUrl = null;
+    let seq = 1;
+    const pending = new Map();
+
+    function ensure() {
+      if (worker) return worker;
+      blobUrl = URL.createObjectURL(new Blob([WORKER_SRC], { type: 'application/javascript' }));
+      worker = new Worker(blobUrl);
+      worker.onmessage = (e) => {
+        const d = e.data;
+        const p = pending.get(d.id);
+        if (!p) return;
+        pending.delete(d.id);
+        if (d.ok) p.resolve(d);
+        else p.reject(new Error(d.error || 'Error en Worker'));
+      };
+      worker.onerror = (err) => {
+        console.error('Worker error:', err);
+        for (const p of pending.values()) p.reject(new Error('Fallo en Web Worker'));
+        pending.clear();
+      };
+      return worker;
+    }
+
+    function call(payload, transfer = []) {
+      const w = ensure();
+      const id = seq++;
+      return new Promise((resolve, reject) => {
+        pending.set(id, { resolve, reject });
+        w.postMessage({ ...payload, id }, transfer);
+      });
+    }
+
+    function terminate() {
+      if (worker) { worker.terminate(); worker = null; }
+      if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
+      for (const p of pending.values()) p.reject(new Error('Worker cancelado'));
+      pending.clear();
+    }
+
+    return { call, terminate };
+  })();
+
+  /* ───────────────────────────────────────────────────────────────
+   * 5. CPU OKLAB COLOR SCIENCE & FALLBACK RECOLOR
+   * ─────────────────────────────────────────────────────────────── */
+  function srgbToLin(c) { return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+  function linToSrgb(c) {
+    c = clamp(c, 0, 1);
+    return c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
+  }
+  function rgb01ToOklab(r, g, b) {
+    const lr = srgbToLin(r), lg = srgbToLin(g), lb = srgbToLin(b);
+    const l = Math.cbrt(Math.max(0, 0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb));
+    const m = Math.cbrt(Math.max(0, 0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb));
+    const s = Math.cbrt(Math.max(0, 0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb));
+    return [
+      0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+      1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+      0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s
+    ];
+  }
+  function oklabToRgb01(L, a, b) {
+    const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+    const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+    const s_ = L - 0.0894841775 * a - 1.2914855480 * b;
+    const l = l_ * l_ * l_, m = m_ * m_ * m_, s = s_ * s_ * s_;
+    return [
+      linToSrgb( 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+      linToSrgb(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
+      linToSrgb(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)
+    ];
+  }
+
+  function jsRecolorWithLayer(r0, g0, b0, L) {
+    const [oL, oA, oB] = rgb01ToOklab(r0, g0, b0);
+    const span = Math.max(0.08, L.p95 - L.p5);
+    const tRaw = (oL - L.p5) / span;
+    const origC = Math.hypot(oA, oB);
+    const uBr = L.bright / 100, uCo = L.contrast / 100, uTi = L.tint / 100;
+    const gamma = Math.pow(2, -uBr * 0.75);
+    let t = Math.pow(clamp(tRaw, 0, 1), gamma);
+    const k = Math.exp(uCo * 0.75);
+    t = clamp((t - 0.5) * k + 0.5, 0, 1);
+    const glint = clamp((tRaw - 1) * 1.4, 0, 1);
+    let lOut, aOut, bOut;
+
+    if (L.mode === 0) {
+      const L0 = clamp(0.145 + uBr * 0.085 - uCo * 0.05, 0.06, 0.28);
+      const L1 = clamp(0.255 + uBr * 0.085, 0.16, 0.40);
+      const L2 = clamp(0.415 + uBr * 0.085 + uCo * 0.05, 0.30, 0.62);
+      lOut = clamp((t < 0.55 ? L0 + (L1 - L0) * (t / 0.55) : L1 + (L2 - L1) * ((t - 0.55) / 0.45)) + glint * 0.08, 0.05, 0.72);
+      const ch = uTi < 0 ? [-0.004 * (-uTi), -0.022 * (-uTi)] : [0.011 * uTi, 0.016 * uTi];
+      const w = 1 - 0.25 * t;
+      aOut = ch[0] * w; bOut = ch[1] * w;
+    } else if (L.mode === 1) {
+      const L0 = clamp(0.77 + uBr * 0.055 - uCo * 0.07, 0.58, 0.90);
+      const L1 = clamp(0.945 + uBr * 0.025, 0.84, 0.985);
+      const L2 = clamp(0.995 + uBr * 0.005, 0.95, 1);
+      lOut = clamp((t < 0.55 ? L0 + (L1 - L0) * (t / 0.55) : L1 + (L2 - L1) * ((t - 0.55) / 0.45)) + glint * 0.03, 0.55, 1);
+      const sh = uTi < 0 ? [-0.005 * (-uTi), -0.030 * (-uTi)] : [0.007 * uTi, 0.028 * uTi];
+      const w = Math.pow(1 - t, 1.25);
+      aOut = sh[0] * w; bOut = sh[1] * w;
+    } else {
+      const [tL, ta, tb] = rgb01ToOklab(L.targetRGB[0], L.targetRGB[1], L.targetRGB[2]);
+      const tC = Math.hypot(ta, tb), tH = Math.atan2(tb, ta);
+      const L0 = clamp(tL * 0.62 + uBr * 0.095 - uCo * 0.08, 0.14, 0.72);
+      const L1 = clamp(tL + uBr * 0.095, 0.22, 0.92);
+      const L2 = clamp(tL + (0.96 - tL) * 0.42 + uBr * 0.095 + uCo * 0.048, 0.35, 0.99);
+      lOut = clamp((t < 0.55 ? L0 + (L1 - L0) * (t / 0.55) : L1 + (L2 - L1) * ((t - 0.55) / 0.45)) + glint * 0.06, 0.1, 0.99);
+      const h = tH + uTi * 0.22 * (1 - t) - uTi * 0.10 * t;
+      const cMul = t < 0.55 ? 1.12 - 0.12 * (t / 0.55) : 1.0 - 0.30 * ((t - 0.55) / 0.45);
+      const C = Math.min(0.32, tC * cMul);
+      aOut = Math.cos(h) * C; bOut = Math.sin(h) * C;
+    }
+    const [rr, gg, bb] = oklabToRgb01(lOut, aOut, bOut);
+    const dark = 1 - clamp((oL - 0.11) / 0.20, 0, 1);
+    const neut = 1 - clamp((origC - 0.04) / 0.10, 0, 1);
+    const prot = L.inkLock ? dark * neut * 0.93 : 0;
+    return [rr, gg, bb, 1 - prot];
+  }
+
+  /* ───────────────────────────────────────────────────────────────
+   * 6. WEBGL2 ENGINE:
+   *    - Oklab Recolor Shader (opacity, invert, ink lock, cutout)
+   *    - GPU Mask Refiner (erosion/dilation -5..+5, feather, joint bilateral)
+   *    - Anime4K Classic GLSL (6 passes, 0 MB download, no CNN)
+   * ─────────────────────────────────────────────────────────────── */
+  const VERT_SRC = `#version 300 es
+  in vec2 aPos;
+  uniform float uFlipY;
+  out vec2 vUv;
+  void main() {
+    vUv = uFlipY > 0.5
+      ? vec2(aPos.x * 0.5 + 0.5, aPos.y * 0.5 + 0.5)
+      : vec2(aPos.x * 0.5 + 0.5, 0.5 - aPos.y * 0.5);
+    gl_Position = vec4(aPos, 0.0, 1.0);
+  }`;
+
+  const FRAG_RECOLOR_SRC = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  out vec4 fragColor;
+
+  uniform sampler2D uImg;
+  uniform sampler2D uMask;
+  uniform sampler2D uCutout;
+  uniform float uUseCutout;
+  uniform float uP5;
+  uniform float uP95;
+  uniform int uMode;
+  uniform vec3 uTarget;
+  uniform float uBright;
+  uniform float uContrast;
+  uniform float uTint;
+  uniform float uInkLock;
+  uniform float uOpacity;
+  uniform float uMaskInvert;
+  uniform float uShowOrig;
+  uniform float uBypass;
+
+  vec3 s2l(vec3 c) {
+    return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
+  }
+  vec3 l2s(vec3 c) {
+    c = clamp(c, 0.0, 1.0);
+    return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c));
+  }
+  vec3 rgbToLab(vec3 c) {
+    vec3 lc = s2l(c);
+    float l = pow(max(0.0, 0.4122214708 * lc.r + 0.5363325363 * lc.g + 0.0514459929 * lc.b), 1.0 / 3.0);
+    float m = pow(max(0.0, 0.2119034982 * lc.r + 0.6806995451 * lc.g + 0.1073969566 * lc.b), 1.0 / 3.0);
+    float s = pow(max(0.0, 0.0883024619 * lc.r + 0.2817188376 * lc.g + 0.6299787005 * lc.b), 1.0 / 3.0);
+    return vec3(
+      0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+      1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+      0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s
+    );
+  }
+  vec3 labToRgb(vec3 lab) {
+    float l_ = lab.x + 0.3963377774 * lab.y + 0.2158037573 * lab.z;
+    float m_ = lab.x - 0.1055613458 * lab.y - 0.0638541728 * lab.z;
+    float s_ = lab.x - 0.0894841775 * lab.y - 1.2914855480 * lab.z;
+    float l = l_ * l_ * l_, m = m_ * m_ * m_, s = s_ * s_ * s_;
+    return l2s(vec3(
+       4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+      -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+      -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s
+    ));
+  }
+  vec3 recolorLab(vec3 origLab, float tRaw) {
+    float gamma = pow(2.0, -uBright * 0.75);
+    float t = pow(clamp(tRaw, 0.0, 1.0), gamma);
+    float k = exp(uContrast * 0.75);
+    t = clamp((t - 0.5) * k + 0.5, 0.0, 1.0);
+    float glint = clamp((tRaw - 1.0) * 1.4, 0.0, 1.0);
+
+    if (uMode == 0) {
+      float bShift = uBright * 0.085;
+      float cShift = uContrast * 0.05;
+      float L0 = clamp(0.145 + bShift - cShift, 0.06, 0.28);
+      float L1 = clamp(0.255 + bShift,          0.16, 0.40);
+      float L2 = clamp(0.415 + bShift + cShift, 0.30, 0.62);
+      float L = t < 0.55 ? mix(L0, L1, t / 0.55) : mix(L1, L2, (t - 0.55) / 0.45);
+      L = clamp(L + glint * 0.08, 0.05, 0.72);
+      vec2 coolCh = vec2(-0.004, -0.022);
+      vec2 warmCh = vec2( 0.011,  0.016);
+      vec2 ch = uTint < 0.0 ? mix(vec2(0.0), coolCh, -uTint) : mix(vec2(0.0), warmCh, uTint);
+      float chWeight = mix(1.0, 0.75, t);
+      return vec3(L, ch.x * chWeight, ch.y * chWeight);
+    } else if (uMode == 1) {
+      float bShift = uBright * 0.055;
+      float cShift = uContrast * 0.07;
+      float L0 = clamp(0.77 + bShift - cShift, 0.58, 0.90);
+      float L1 = clamp(0.945 + bShift * 0.45,  0.84, 0.985);
+      float L2 = clamp(0.995 + bShift * 0.1,   0.95, 1.0);
+      float L = t < 0.55 ? mix(L0, L1, t / 0.55) : mix(L1, L2, (t - 0.55) / 0.45);
+      L = clamp(L + glint * 0.03, 0.55, 1.0);
+      vec2 coolSh = vec2(-0.005, -0.030);
+      vec2 warmSh = vec2( 0.007,  0.028);
+      vec2 shCh = uTint < 0.0 ? mix(vec2(0.0), coolSh, -uTint) : mix(vec2(0.0), warmSh, uTint);
+      float chWeight = pow(1.0 - t, 1.25);
+      return vec3(L, shCh.x * chWeight, shCh.y * chWeight);
+    } else {
+      vec3 tLab = rgbToLab(uTarget);
+      float tC = length(tLab.yz);
+      float tH = atan(tLab.z, tLab.y);
+      float bShift = uBright * 0.095;
+      float cShift = uContrast * 0.08;
+      float L0 = clamp(tLab.x * 0.62 + bShift - cShift, 0.14, 0.72);
+      float L1 = clamp(tLab.x + bShift,                 0.22, 0.92);
+      float L2 = clamp(mix(tLab.x, 0.96, 0.42) + bShift + cShift * 0.6, 0.35, 0.99);
+      float L = t < 0.55 ? mix(L0, L1, t / 0.55) : mix(L1, L2, (t - 0.55) / 0.45);
+      L = clamp(L + glint * 0.06, 0.10, 0.99);
+      float h = tH + uTint * 0.22 * (1.0 - t) - uTint * 0.10 * t;
+      float cMul = t < 0.55 ? mix(1.12, 1.0, t / 0.55) : mix(1.0, 0.70, (t - 0.55) / 0.45);
+      float C = min(0.32, tC * cMul);
+      return vec3(L, cos(h) * C, sin(h) * C);
+    }
+  }
+  void main() {
+    vec4 baseSample = texture(uImg, vUv);
+    if (uBypass > 0.5) {
+      float a = uUseCutout > 0.5 ? baseSample.a * texture(uCutout, vUv).r : baseSample.a;
+      fragColor = vec4(baseSample.rgb, a);
+      return;
+    }
+    if (uShowOrig > 0.5) {
+      fragColor = baseSample;
+      return;
+    }
+    float rawM = texture(uMask, vUv).r;
+    float m = uMaskInvert > 0.5 ? (1.0 - rawM) : rawM;
+    if (m <= 0.002 || uOpacity <= 0.001) {
+      fragColor = baseSample;
+      return;
+    }
+    vec3 origLab = rgbToLab(baseSample.rgb);
+    float span = max(0.08, uP95 - uP5);
+    float tRaw = (origLab.x - uP5) / span;
+    float origC = length(origLab.yz);
+    float darkPart = 1.0 - smoothstep(0.11, 0.31, origLab.x);
+    float neutralPart = 1.0 - smoothstep(0.04, 0.14, origC);
+    float protect = uInkLock * darkPart * neutralPart;
+    float effM = m * (1.0 - protect * 0.93) * uOpacity;
+    vec3 recRgb = labToRgb(recolorLab(origLab, tRaw));
+    fragColor = vec4(mix(baseSample.rgb, recRgb, effM), baseSample.a);
+  }`;
+
+  // GPU Mask Refiner Pass 1: Morphological Erosion / Dilation (-5..+5 px)
+  const FRAG_MORPH_SRC = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  out vec4 fragColor;
+  uniform sampler2D uMask;
+  uniform vec2 uTexel;
+  uniform float uRadius; // negative = erode, positive = dilate
+  void main() {
+    float c = texture(uMask, vUv).r;
+    if (abs(uRadius) < 0.5) {
+      fragColor = vec4(c, c, c, 1.0);
+      return;
+    }
+    bool dilate = uRadius > 0.0;
+    float rad = abs(uRadius);
+    float res = dilate ? 0.0 : 1.0;
+    for (int dy = -5; dy <= 5; dy++) {
+      if (float(abs(dy)) > rad) continue;
+      for (int dx = -5; dx <= 5; dx++) {
+        if (float(dx * dx + dy * dy) > rad * rad + 0.5) continue;
+        float s = texture(uMask, vUv + vec2(float(dx), float(dy)) * uTexel).r;
+        res = dilate ? max(res, s) : min(res, s);
+      }
+    }
+    fragColor = vec4(res, res, res, 1.0);
+  }`;
+
+  // GPU Mask Refiner Pass 2: Feather + Joint Bilateral Filter guided by uImg luminance
+  const FRAG_JBF_SRC = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  out vec4 fragColor;
+  uniform sampler2D uMask;
+  uniform sampler2D uImg;
+  uniform vec2 uTexel;
+  uniform float uFeather; // 0..8 px
+  uniform float uBilat;   // 0..1 strength
+  float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+  void main() {
+    float cM = texture(uMask, vUv).r;
+    if (uFeather <= 0.1 && uBilat <= 0.01) {
+      fragColor = vec4(cM, cM, cM, 1.0);
+      return;
+    }
+    float cL = luma(texture(uImg, vUv).rgb);
+    float sigmaS = max(1.0, uFeather * 0.65 + uBilat * 2.2);
+    float sigmaR = mix(0.28, 0.055, uBilat);
+    float sum = 0.0;
+    float wSum = 0.0;
+    int R = int(clamp(ceil(max(uFeather, uBilat * 4.0)), 1.0, 5.0));
+    for (int dy = -5; dy <= 5; dy++) {
+      if (dy < -R || dy > R) continue;
+      for (int dx = -5; dx <= 5; dx++) {
+        if (dx < -R || dx > R) continue;
+        vec2 uv = vUv + vec2(float(dx), float(dy)) * uTexel;
+        float m = texture(uMask, uv).r;
+        float wS = exp(-float(dx * dx + dy * dy) / (2.0 * sigmaS * sigmaS));
+        float wR = 1.0;
+        if (uBilat > 0.01) {
+          float dl = luma(texture(uImg, uv).rgb) - cL;
+          wR = exp(-(dl * dl) / (2.0 * sigmaR * sigmaR));
+        }
+        float w = wS * wR;
+        sum += m * w;
+        wSum += w;
+      }
+    }
+    float outM = wSum > 0.0 ? sum / wSum : cM;
+    fragColor = vec4(outM, outM, outM, 1.0);
+  }`;
+
+  // ── ANIME4K CLASSIC PIPELINE (6 PASSES, NO CNN, 0 MB DOWNLOAD) ──
+  // Pass 1: Clamp Highlights (reduces bright ringing halos)
+  const FRAG_A4K_CLAMP_SRC = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  out vec4 fragColor;
+  uniform sampler2D uTex;
+  uniform vec2 uTexel;
+  float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+  void main() {
+    vec4 col = texture(uTex, vUv);
+    float l = luma(col.rgb);
+    float mx = l;
+    mx = max(mx, luma(texture(uTex, vUv + vec2(-1.0, 0.0) * uTexel).rgb));
+    mx = max(mx, luma(texture(uTex, vUv + vec2( 1.0, 0.0) * uTexel).rgb));
+    mx = max(mx, luma(texture(uTex, vUv + vec2(0.0, -1.0) * uTexel).rgb));
+    mx = max(mx, luma(texture(uTex, vUv + vec2(0.0,  1.0) * uTexel).rgb));
+    float mn = l;
+    mn = min(mn, luma(texture(uTex, vUv + vec2(-1.0, 0.0) * uTexel).rgb));
+    mn = min(mn, luma(texture(uTex, vUv + vec2( 1.0, 0.0) * uTexel).rgb));
+    mn = min(mn, luma(texture(uTex, vUv + vec2(0.0, -1.0) * uTexel).rgb));
+    mn = min(mn, luma(texture(uTex, vUv + vec2(0.0,  1.0) * uTexel).rgb));
+    float clamped = clamp(l, mn, mx * 0.992 + l * 0.008);
+    vec3 rgb = col.rgb + vec3(clamped - l);
+    fragColor = vec4(clamp(rgb, 0.0, 1.0), col.a);
+  }`;
+
+  // Pass 2: Difference of Gaussians (DoG) gentle lineart sharpen
+  const FRAG_A4K_DOG_SRC = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  out vec4 fragColor;
+  uniform sampler2D uTex;
+  uniform vec2 uTexel;
+  uniform float uStrength;
+  void main() {
+    vec4 c = texture(uTex, vUv);
+    if (uStrength <= 0.005) { fragColor = c; return; }
+    vec3 blur1 = (
+      c.rgb * 4.0 +
+      (texture(uTex, vUv + vec2( 1.0, 0.0) * uTexel).rgb +
+       texture(uTex, vUv + vec2(-1.0, 0.0) * uTexel).rgb +
+       texture(uTex, vUv + vec2(0.0,  1.0) * uTexel).rgb +
+       texture(uTex, vUv + vec2(0.0, -1.0) * uTexel).rgb) * 2.0 +
+      texture(uTex, vUv + vec2( 1.0,  1.0) * uTexel).rgb +
+      texture(uTex, vUv + vec2(-1.0,  1.0) * uTexel).rgb +
+      texture(uTex, vUv + vec2( 1.0, -1.0) * uTexel).rgb +
+      texture(uTex, vUv + vec2(-1.0, -1.0) * uTexel).rgb
+    ) / 16.0;
+    vec3 blur2 = (
+      blur1 * 2.0 +
+      texture(uTex, vUv + vec2( 2.0, 0.0) * uTexel).rgb +
+      texture(uTex, vUv + vec2(-2.0, 0.0) * uTexel).rgb +
+      texture(uTex, vUv + vec2(0.0,  2.0) * uTexel).rgb +
+      texture(uTex, vUv + vec2(0.0, -2.0) * uTexel).rgb
+    ) / 6.0;
+    vec3 dog = blur1 - blur2;
+    vec3 outC = clamp(c.rgb + dog * (uStrength * 1.45), 0.0, 1.0);
+    fragColor = vec4(outC, c.a);
+  }`;
+
+  // Pass 3: Bilateral Denoise (cleans JPEG compression on flat cel regions)
+  const FRAG_A4K_BILAT_SRC = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  out vec4 fragColor;
+  uniform sampler2D uTex;
+  uniform vec2 uTexel;
+  uniform float uStrength;
+  void main() {
+    vec4 center = texture(uTex, vUv);
+    if (uStrength <= 0.005) { fragColor = center; return; }
+    float sigR = mix(0.02, 0.11, uStrength);
+    float invR2 = 1.0 / (2.0 * sigR * sigR);
+    vec3 sum = center.rgb;
+    float wSum = 1.0;
+    for (int dy = -2; dy <= 2; dy++) {
+      for (int dx = -2; dx <= 2; dx++) {
+        if (dx == 0 && dy == 0) continue;
+        float d2 = float(dx * dx + dy * dy);
+        vec3 s = texture(uTex, vUv + vec2(float(dx), float(dy)) * uTexel).rgb;
+        vec3 diff = s - center.rgb;
+        float w = exp(-d2 * 0.28) * exp(-dot(diff, diff) * invR2);
+        sum += s * w;
+        wSum += w;
+      }
+    }
+    fragColor = vec4(sum / wSum, center.a);
+  }`;
+
+  // Pass 4: DarkLines (reinforces ink contours via local DoG valley)
+  const FRAG_A4K_DARK_SRC = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  out vec4 fragColor;
+  uniform sampler2D uTex;
+  uniform vec2 uTexel;
+  uniform float uStrength;
+  float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+  void main() {
+    vec4 c = texture(uTex, vUv);
+    if (uStrength <= 0.005) { fragColor = c; return; }
+    float l = luma(c.rgb);
+    float avg = (
+      luma(texture(uTex, vUv + vec2( 1.0, 0.0) * uTexel).rgb) +
+      luma(texture(uTex, vUv + vec2(-1.0, 0.0) * uTexel).rgb) +
+      luma(texture(uTex, vUv + vec2(0.0,  1.0) * uTexel).rgb) +
+      luma(texture(uTex, vUv + vec2(0.0, -1.0) * uTexel).rgb) +
+      luma(texture(uTex, vUv + vec2( 2.0, 0.0) * uTexel).rgb) +
+      luma(texture(uTex, vUv + vec2(-2.0, 0.0) * uTexel).rgb) +
+      luma(texture(uTex, vUv + vec2(0.0,  2.0) * uTexel).rgb) +
+      luma(texture(uTex, vUv + vec2(0.0, -2.0) * uTexel).rgb)
+    ) * 0.125;
+    float valley = max(0.0, avg - l);
+    float dark = smoothstep(0.015, 0.18, valley) * uStrength * 0.65;
+    fragColor = vec4(clamp(c.rgb - vec3(dark * 0.55), 0.0, 1.0), c.a);
+  }`;
+
+  // Pass 5: ThinLines (pushes darker line edges inward by gradient)
+  const FRAG_A4K_THIN_SRC = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  out vec4 fragColor;
+  uniform sampler2D uTex;
+  uniform vec2 uTexel;
+  uniform float uStrength;
+  float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+  void main() {
+    vec4 c = texture(uTex, vUv);
+    if (uStrength <= 0.005) { fragColor = c; return; }
+    vec3 n  = texture(uTex, vUv + vec2(0.0, -1.0) * uTexel).rgb;
+    vec3 s  = texture(uTex, vUv + vec2(0.0,  1.0) * uTexel).rgb;
+    vec3 w  = texture(uTex, vUv + vec2(-1.0, 0.0) * uTexel).rgb;
+    vec3 e  = texture(uTex, vUv + vec2( 1.0, 0.0) * uTexel).rgb;
+    vec3 mx = max(max(n, s), max(w, e));
+    vec3 mn = min(min(n, s), min(w, e));
+    float lC = luma(c.rgb);
+    float lN = luma(n), lS = luma(s), lW = luma(w), lE = luma(e);
+    vec2 grad = vec2(lE - lW, lS - lN);
+    float gm = length(grad);
+    if (gm < 0.01) { fragColor = c; return; }
+    vec3 pushed = texture(uTex, vUv + normalize(grad) * uTexel * (0.45 * uStrength)).rgb;
+    float amt = clamp(gm * uStrength * 1.15, 0.0, 0.55);
+    vec3 res = mix(c.rgb, clamp(pushed, mn, mx), lC < (lN + lS + lW + lE) * 0.25 ? amt : amt * 0.35);
+    fragColor = vec4(res, c.a);
+  }`;
+
+  // Pass 6: Edge-directed Anime4K Upscale x2 (pushes color along gradient orthogonally)
+  const FRAG_A4K_UPSCALE_SRC = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  out vec4 fragColor;
+  uniform sampler2D uTex;
+  uniform vec2 uTexel;
+  uniform float uPushStrength;
+  float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+  vec4 getLargest(vec4 cc, vec4 li, vec4 a, vec4 b, vec4 c) {
+    vec4 nw = cc * (1.0 - uPushStrength) + ((a + b + c) / 3.0) * uPushStrength;
+    return luma(nw.rgb) > luma(li.rgb) ? nw : li;
+  }
+  void main() {
+    vec2 d = uTexel;
+    vec4 mc = texture(uTex, vUv);
+    vec4 tl = texture(uTex, vUv + vec2(-d.x, -d.y));
+    vec4 t  = texture(uTex, vUv + vec2( 0.0, -d.y));
+    vec4 tr = texture(uTex, vUv + vec2( d.x, -d.y));
+    vec4 l  = texture(uTex, vUv + vec2(-d.x,  0.0));
+    vec4 r  = texture(uTex, vUv + vec2( d.x,  0.0));
+    vec4 bl = texture(uTex, vUv + vec2(-d.x,  d.y));
+    vec4 b  = texture(uTex, vUv + vec2( 0.0,  d.y));
+    vec4 br = texture(uTex, vUv + vec2( d.x,  d.y));
+
+    float minDark = min(min(luma(t.rgb), luma(b.rgb)), min(luma(l.rgb), luma(r.rgb)));
+    float maxLgt  = max(max(luma(t.rgb), luma(b.rgb)), max(luma(l.rgb), luma(r.rgb)));
+    vec4 best = mc;
+
+    if (luma(t.rgb) > max(luma(b.rgb), luma(mc.rgb)) && minDark < luma(mc.rgb)) {
+      best = getLargest(mc, best, tl, t, tr);
+    } else if (luma(b.rgb) > max(luma(t.rgb), luma(mc.rgb)) && minDark < luma(mc.rgb)) {
+      best = getLargest(mc, best, bl, b, br);
+    }
+    if (luma(r.rgb) > max(luma(l.rgb), luma(mc.rgb)) && minDark < luma(mc.rgb)) {
+      best = getLargest(mc, best, tr, r, br);
+    } else if (luma(l.rgb) > max(luma(r.rgb), luma(mc.rgb)) && minDark < luma(mc.rgb)) {
+      best = getLargest(mc, best, tl, l, bl);
+    }
+    float gx = luma(r.rgb) - luma(l.rgb);
+    float gy = luma(b.rgb) - luma(t.rgb);
+    float g = length(vec2(gx, gy));
+    vec4 crisp = mc;
+    if (g > 0.02) {
+      vec3 sharpened = mc.rgb + (mc.rgb - (t.rgb + b.rgb + l.rgb + r.rgb) * 0.25) * 0.55;
+      crisp = vec4(clamp(sharpened, 0.0, 1.0), mc.a);
+    }
+    fragColor = mix(crisp, best, clamp((maxLgt - minDark) * 2.0, 0.0, 0.75));
+  }`;
+
+  function compileShader(gl, type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      console.error('GLSL error:', gl.getShaderInfoLog(sh));
+      gl.deleteShader(sh);
+      return null;
+    }
+    return sh;
+  }
+
+  function createProgram(gl, vs, fragSrc, uniformNames) {
+    const fs = compileShader(gl, gl.FRAGMENT_SHADER, fragSrc);
+    if (!fs) return null;
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      console.error('Link error:', gl.getProgramInfoLog(prog));
+      gl.deleteShader(fs); gl.deleteProgram(prog);
+      return null;
+    }
+    const u = {};
+    for (const name of uniformNames) u[name] = gl.getUniformLocation(prog, name);
+    return { prog, fs, u };
+  }
+
+  function makeTex(gl, filter = gl.LINEAR) {
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+    return t;
+  }
+
+  function allocTex(gl, W, H, filter = gl.LINEAR) {
+    const t = makeTex(gl, filter);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    return t;
+  }
+
+  function initGLContext(canvasEl) {
+    const gl = canvasEl.getContext('webgl2', {
+      alpha: true, premultipliedAlpha: false, antialias: false, preserveDrawingBuffer: false
+    });
+    if (!gl) return null;
+
+    const vs = compileShader(gl, gl.VERTEX_SHADER, VERT_SRC);
+    if (!vs) return null;
+
+    const recolor = createProgram(gl, vs, FRAG_RECOLOR_SRC, [
+      'uFlipY', 'uImg', 'uMask', 'uCutout', 'uUseCutout', 'uP5', 'uP95',
+      'uMode', 'uTarget', 'uBright', 'uContrast', 'uTint', 'uInkLock',
+      'uOpacity', 'uMaskInvert', 'uShowOrig', 'uBypass'
+    ]);
+    const morph = createProgram(gl, vs, FRAG_MORPH_SRC, ['uFlipY', 'uMask', 'uTexel', 'uRadius']);
+    const jbf = createProgram(gl, vs, FRAG_JBF_SRC, ['uFlipY', 'uMask', 'uImg', 'uTexel', 'uFeather', 'uBilat']);
+    const a4kClamp = createProgram(gl, vs, FRAG_A4K_CLAMP_SRC, ['uFlipY', 'uTex', 'uTexel']);
+    const a4kDog = createProgram(gl, vs, FRAG_A4K_DOG_SRC, ['uFlipY', 'uTex', 'uTexel', 'uStrength']);
+    const a4kBilat = createProgram(gl, vs, FRAG_A4K_BILAT_SRC, ['uFlipY', 'uTex', 'uTexel', 'uStrength']);
+    const a4kDark = createProgram(gl, vs, FRAG_A4K_DARK_SRC, ['uFlipY', 'uTex', 'uTexel', 'uStrength']);
+    const a4kThin = createProgram(gl, vs, FRAG_A4K_THIN_SRC, ['uFlipY', 'uTex', 'uTexel', 'uStrength']);
+    const a4kUp = createProgram(gl, vs, FRAG_A4K_UPSCALE_SRC, ['uFlipY', 'uTex', 'uTexel', 'uPushStrength']);
+
+    if (!recolor || !morph || !jbf || !a4kClamp || !a4kDog || !a4kBilat || !a4kDark || !a4kThin || !a4kUp) {
+      return null;
+    }
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+
+    const progs = { recolor, morph, jbf, a4kClamp, a4kDog, a4kBilat, a4kDark, a4kThin, a4kUp };
+    for (const p of Object.values(progs)) {
+      gl.useProgram(p.prog);
+      const loc = gl.getAttribLocation(p.prog, 'aPos');
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    }
+
+    gl.useProgram(recolor.prog);
+    gl.uniform1i(recolor.u.uImg, 0);
+    gl.uniform1i(recolor.u.uMask, 1);
+    gl.uniform1i(recolor.u.uCutout, 2);
+
+    return {
+      gl, vs, buf, progs,
+      origTex: makeTex(gl),
+      maskTex: makeTex(gl),
+      cutoutTex: makeTex(gl),
+      fbo: gl.createFramebuffer(),
+    };
+  }
+
+  function destroyGLContext(ctxObj) {
+    if (!ctxObj) return;
+    const { gl, vs, buf, progs, origTex, maskTex, cutoutTex, fbo } = ctxObj;
+    gl.deleteTexture(origTex);
+    gl.deleteTexture(maskTex);
+    gl.deleteTexture(cutoutTex);
+    gl.deleteFramebuffer(fbo);
+    gl.deleteBuffer(buf);
+    for (const p of Object.values(progs)) {
+      gl.deleteProgram(p.prog);
+      gl.deleteShader(p.fs);
+    }
+    gl.deleteShader(vs);
+  }
+
+  function refineMaskToTex(ctxObj, rawMaskTex, guideImgTex, mW, mH, morphR, featherR, bilatAmt) {
+    if (morphR === 0 && featherR <= 0.05 && bilatAmt <= 0.01) return { tex: rawMaskTex, owned: false };
+    const { gl, progs, fbo } = ctxObj;
+    const texA = allocTex(gl, mW, mH);
+    const texB = allocTex(gl, mW, mH);
+
+    // Pass 1: Erode / Dilate
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texA, 0);
+    gl.viewport(0, 0, mW, mH);
+    gl.useProgram(progs.morph.prog);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, rawMaskTex);
+    gl.uniform1i(progs.morph.u.uMask, 0);
+    gl.uniform1f(progs.morph.u.uFlipY, 1);
+    gl.uniform2f(progs.morph.u.uTexel, 1 / mW, 1 / mH);
+    gl.uniform1f(progs.morph.u.uRadius, morphR);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+    // Pass 2: Feather + Joint Bilateral guided by image luminance
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texB, 0);
+    gl.useProgram(progs.jbf.prog);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, texA);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, guideImgTex);
+    gl.uniform1i(progs.jbf.u.uMask, 0);
+    gl.uniform1i(progs.jbf.u.uImg, 1);
+    gl.uniform1f(progs.jbf.u.uFlipY, 1);
+    gl.uniform2f(progs.jbf.u.uTexel, 1 / mW, 1 / mH);
+    gl.uniform1f(progs.jbf.u.uFeather, featherR);
+    gl.uniform1f(progs.jbf.u.uBilat, bilatAmt / 100);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.deleteTexture(texA);
+    return { tex: texB, owned: true };
+  }
+
+  function runAnime4KPipeline(ctxObj, inputTex, inW, inH, scale, cfg) {
+    const { gl, progs, fbo } = ctxObj;
+    const pingA = allocTex(gl, inW, inH);
+    const pingB = allocTex(gl, inW, inH);
+    gl.viewport(0, 0, inW, inH);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+
+    const drawPass = (progObj, srcTex, dstTex, setup) => {
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, dstTex, 0);
+      gl.useProgram(progObj.prog);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, srcTex);
+      gl.uniform1i(progObj.u.uTex, 0);
+      gl.uniform1f(progObj.u.uFlipY, 1);
+      gl.uniform2f(progObj.u.uTexel, 1 / inW, 1 / inH);
+      if (setup) setup(progObj.u);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
+
+    // 1. Clamp Highlights
+    drawPass(progs.a4kClamp, inputTex, pingA);
+    // 2. DoG Sharpen
+    drawPass(progs.a4kDog, pingA, pingB, u => gl.uniform1f(u.uStrength, cfg.sharp / 100));
+    // 3. Bilateral Denoise
+    drawPass(progs.a4kBilat, pingB, pingA, u => gl.uniform1f(u.uStrength, cfg.denoise / 100));
+    // 4. DarkLines
+    drawPass(progs.a4kDark, pingA, pingB, u => gl.uniform1f(u.uStrength, cfg.dark / 100));
+    // 5. ThinLines
+    drawPass(progs.a4kThin, pingB, pingA, u => gl.uniform1f(u.uStrength, cfg.thin / 100));
+
+    let outTex = pingA;
+    let outW = inW, outH = inH;
+
+    // 6. Upscale x2 (only if requested)
+    if (scale === 2) {
+      outW = inW * 2; outH = inH * 2;
+      const upTex = allocTex(gl, outW, outH);
+      gl.viewport(0, 0, outW, outH);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, upTex, 0);
+      gl.useProgram(progs.a4kUp.prog);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, pingA);
+      gl.uniform1i(progs.a4kUp.u.uTex, 0);
+      gl.uniform1f(progs.a4kUp.u.uFlipY, 1);
+      gl.uniform2f(progs.a4kUp.u.uTexel, 1 / inW, 1 / inH);
+      gl.uniform1f(progs.a4kUp.u.uPushStrength, 0.35 + (cfg.thin / 100) * 0.4);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.deleteTexture(pingA);
+      outTex = upTex;
+    }
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.deleteTexture(pingB);
+    return { tex: outTex, W: outW, H: outH };
+  }
+
+  function applyLayerUniforms(ctxObj, layer, showOrig, bypass, flipY, useCutout) {
+    const { gl, progs } = ctxObj;
+    const u = progs.recolor.u;
+    gl.uniform1f(u.uFlipY, flipY ? 1 : 0);
+    gl.uniform1f(u.uBypass, bypass ? 1 : 0);
+    gl.uniform1f(u.uShowOrig, showOrig ? 1 : 0);
+    gl.uniform1f(u.uUseCutout, useCutout ? 1 : 0);
+    if (!layer) return;
+    gl.uniform1f(u.uP5, layer.p5);
+    gl.uniform1f(u.uP95, layer.p95);
+    gl.uniform1i(u.uMode, layer.mode);
+    gl.uniform3f(u.uTarget, layer.targetRGB[0], layer.targetRGB[1], layer.targetRGB[2]);
+    gl.uniform1f(u.uBright, layer.bright / 100);
+    gl.uniform1f(u.uContrast, layer.contrast / 100);
+    gl.uniform1f(u.uTint, layer.tint / 100);
+    gl.uniform1f(u.uInkLock, layer.inkLock ? 1 : 0);
+    gl.uniform1f(u.uOpacity, layer.opacity / 100);
+    gl.uniform1f(u.uMaskInvert, layer.inverted ? 1 : 0);
+  }
+
+  function renderLayerChainToTex(ctxObj, baseTex, layers, W, H, maskW, maskH) {
+    const visible = layers.filter(L => L.visible && L.opacity > 0 && (L.hasPixels || L.inverted));
+    if (!visible.length) return { tex: baseTex, owned: false };
+
+    const { gl, progs, fbo, maskTex } = ctxObj;
+    const pingA = allocTex(gl, W, H);
+    const pingB = visible.length > 1 ? allocTex(gl, W, H) : null;
+    let inTex = baseTex;
+    let outTex = pingA;
+
+    for (let i = 0; i < visible.length; i++) {
+      const L = visible[i];
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, maskTex);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, maskW, maskH, 0, gl.RED, gl.UNSIGNED_BYTE, L.maskBytes);
+
+      const refined = refineMaskToTex(ctxObj, maskTex, inTex, maskW, maskH, L.morph || 0, L.feather || 0, L.bilat || 0);
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, outTex, 0);
+      gl.viewport(0, 0, W, H);
+      gl.useProgram(progs.recolor.prog);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, inTex);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, refined.tex);
+      applyLayerUniforms(ctxObj, L, false, false, true, false);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+      if (refined.owned) gl.deleteTexture(refined.tex);
+      inTex = outTex;
+      if (pingB) outTex = (outTex === pingA) ? pingB : pingA;
+    }
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    if (pingB) {
+      const unused = (inTex === pingA) ? pingB : pingA;
+      gl.deleteTexture(unused);
+    }
+    return { tex: inTex, owned: true };
+  }
+
+  let GL = initGLContext(glCanvas);
+  const USE_GL = !!GL;
+  const fbCtx = USE_GL ? null : fbCanvas.getContext('2d');
+  let fbOrigCanvas = null;
+  let previewBaseTex = null; // cached Anime4K base if enabled
+  let previewBaseOwned = false;
+  let previewChainTex = null; // cached layers BEFORE active? we render full chain cleanly with cached non-active layers
+  let previewOtherTex = null;
+  let previewOtherOwned = false;
+  let previewA4KDirty = true;
+  let previewOtherDirty = true;
+
+  let needsRender = false;
+  let rafId = 0;
+
+  function requestDraw() {
+    needsRender = true;
+    if (!rafId) rafId = requestAnimationFrame(renderFrame);
+  }
+
+  function clearPreviewCaches() {
+    if (!USE_GL) return;
+    if (previewBaseOwned && previewBaseTex) GL.gl.deleteTexture(previewBaseTex);
+    if (previewOtherOwned && previewOtherTex) GL.gl.deleteTexture(previewOtherTex);
+    previewBaseTex = null; previewBaseOwned = false;
+    previewOtherTex = null; previewOtherOwned = false;
+    previewA4KDirty = true;
+    previewOtherDirty = true;
+  }
+
+  function uploadCutoutTex(ctxObj, alphaBytes, W, H) {
+    if (!ctxObj || !alphaBytes) return;
+    const { gl, cutoutTex } = ctxObj;
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, cutoutTex);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, W, H, 0, gl.RED, gl.UNSIGNED_BYTE, alphaBytes);
+  }
+
+  function uploadMaskFull() {
+    const L = getActiveLayer();
+    if (!L || !L.maskBytes) return;
+    if (USE_GL) {
+      const { gl, maskTex } = GL;
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, maskTex);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, state.maskW, state.maskH, 0, gl.RED, gl.UNSIGNED_BYTE, L.maskBytes);
+    }
+    requestDraw();
+  }
+
+  function uploadMaskRect(x0, y0, x1, y1) {
+    const L = getActiveLayer();
+    if (!L || !L.maskBytes) return;
+    x0 = clamp(Math.floor(x0), 0, state.maskW - 1);
+    y0 = clamp(Math.floor(y0), 0, state.maskH - 1);
+    x1 = clamp(Math.ceil(x1), 0, state.maskW - 1);
+    y1 = clamp(Math.ceil(y1), 0, state.maskH - 1);
+    const rw = x1 - x0 + 1, rh = y1 - y0 + 1;
+    if (rw <= 0 || rh <= 0) return;
+
+    if (USE_GL) {
+      const sub = new Uint8Array(rw * rh);
+      for (let r = 0; r < rh; r++) {
+        const start = (y0 + r) * state.maskW + x0;
+        sub.set(L.maskBytes.subarray(start, start + rw), r * rw);
+      }
+      const { gl, maskTex } = GL;
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, maskTex);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, x0, y0, rw, rh, gl.RED, gl.UNSIGNED_BYTE, sub);
+    }
+    requestDraw();
+  }
+
+  function ensurePreviewBaseGL() {
+    if (!previewA4KDirty && previewBaseTex) return;
+    if (previewBaseOwned && previewBaseTex) GL.gl.deleteTexture(previewBaseTex);
+    previewBaseOwned = false;
+
+    if (state.a4k.enabled) {
+      const scale = (state.a4k.previewScale === 2 && Math.max(state.dispW, state.dispH) <= 1200) ? 2 : 1;
+      const res = runAnime4KPipeline(GL, GL.origTex, state.dispW, state.dispH, scale, state.a4k);
+      previewBaseTex = res.tex;
+      previewBaseOwned = true;
+      glCanvas.width = res.W;
+      glCanvas.height = res.H;
+    } else {
+      previewBaseTex = GL.origTex;
+      previewBaseOwned = false;
+      glCanvas.width = state.dispW;
+      glCanvas.height = state.dispH;
+    }
+    previewA4KDirty = false;
+    previewOtherDirty = true;
+  }
+
+  function renderFrame() {
+    rafId = 0;
+    if (!needsRender || !state.file) return;
+    needsRender = false;
+
+    if (USE_GL) {
+      const { gl, progs, origTex, maskTex, cutoutTex } = GL;
+      ensurePreviewBaseGL();
+
+      if (state.showOriginal) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+        gl.useProgram(progs.recolor.prog);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, origTex);
+        applyLayerUniforms(GL, null, true, true, false, false);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        return;
+      }
+
+      const active = getActiveLayer();
+      const below = [];
+      const above = [];
+      let seen = false;
+      for (const L of state.layers) {
+        if (active && L.id === active.id) { seen = true; continue; }
+        if (!seen) below.push(L); else above.push(L);
+      }
+
+      // Fast path when editing active layer at the top of the stack (most common):
+      // cache below-layers in a single GPU texture so dragging sliders = 60 FPS!
+      const canCacheBelow = above.length === 0;
+      const W = glCanvas.width, H = glCanvas.height;
+
+      if (canCacheBelow) {
+        if (previewOtherDirty || !previewOtherTex) {
+          if (previewOtherOwned && previewOtherTex) gl.deleteTexture(previewOtherTex);
+          const ch = renderLayerChainToTex(GL, previewBaseTex, below, W, H, state.maskW, state.maskH);
+          previewOtherTex = ch.tex;
+          previewOtherOwned = ch.owned;
+          previewOtherDirty = false;
+        }
+        const activeVisible = active && active.visible && active.opacity > 0 && (active.hasPixels || active.inverted);
+        let refined = { tex: maskTex, owned: false };
+        if (activeVisible) {
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, maskTex);
+          refined = refineMaskToTex(GL, maskTex, previewOtherTex, state.maskW, state.maskH, active.morph || 0, active.feather || 0, active.bilat || 0);
+        }
+
+        const useCutout = !!(state.ai.cutoutEnabled && state.ai.modnetAlpha);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, W, H);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+
+        if (activeVisible && !useCutout) {
+          gl.useProgram(progs.recolor.prog);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, previewOtherTex);
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, refined.tex);
+          applyLayerUniforms(GL, active, false, false, false, false);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        } else if (activeVisible && useCutout) {
+          // Render active into temp then apply cutout cleanly
+          const tmp = allocTex(gl, W, H);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, GL.fbo);
+          gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tmp, 0);
+          gl.useProgram(progs.recolor.prog);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, previewOtherTex);
+          gl.activeTexture(gl.TEXTURE1);
+          gl.bindTexture(gl.TEXTURE_2D, refined.tex);
+          applyLayerUniforms(GL, active, false, false, true, false);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, tmp);
+          gl.activeTexture(gl.TEXTURE2);
+          gl.bindTexture(gl.TEXTURE_2D, cutoutTex);
+          applyLayerUniforms(GL, null, false, true, false, true);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          gl.deleteTexture(tmp);
+        } else {
+          gl.useProgram(progs.recolor.prog);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, previewOtherTex);
+          gl.activeTexture(gl.TEXTURE2);
+          gl.bindTexture(gl.TEXTURE_2D, cutoutTex);
+          applyLayerUniforms(GL, null, false, true, false, useCutout);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        }
+        if (refined.owned) gl.deleteTexture(refined.tex);
+      } else {
+        // Active layer sits below other visible layers: evaluate full stack cleanly
+        const ch = renderLayerChainToTex(GL, previewBaseTex, state.layers, W, H, state.maskW, state.maskH);
+        const useCutout = !!(state.ai.cutoutEnabled && state.ai.modnetAlpha);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, W, H);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.useProgram(progs.recolor.prog);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, ch.tex);
+        gl.activeTexture(gl.TEXTURE2);
+        gl.bindTexture(gl.TEXTURE_2D, cutoutTex);
+        applyLayerUniforms(GL, null, false, true, false, useCutout);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        if (ch.owned) gl.deleteTexture(ch.tex);
+      }
+    } else {
+      renderFallback2D();
+    }
+  }
+
+  function renderFallback2D() {
+    if (!fbOrigCanvas || !state.origRGBA) return;
+    const W = state.maskW, H = state.maskH;
+    if (fbCanvas.width !== W || fbCanvas.height !== H) { fbCanvas.width = W; fbCanvas.height = H; }
+    if (state.showOriginal) { fbCtx.drawImage(fbOrigCanvas, 0, 0, W, H); return; }
+    const out = fbCtx.createImageData(W, H);
+    const d = out.data;
+    d.set(state.origRGBA);
+    const len = W * H;
+    for (const L of state.layers) {
+      if (!L.visible || L.opacity <= 0 || (!L.hasPixels && !L.inverted)) continue;
+      const m = L.maskBytes, op = L.opacity / 100, inv = !!L.inverted;
+      for (let i = 0, p = 0; i < len; i++, p += 4) {
+        const mv = (inv ? (255 - m[i]) : m[i]) / 255;
+        if (mv <= 0.002) continue;
+        const [rr, gg, bb, k] = jsRecolorWithLayer(d[p]/255, d[p+1]/255, d[p+2]/255, L);
+        const eff = mv * k * op;
+        d[p]   = Math.round(d[p]   + (rr * 255 - d[p])   * eff);
+        d[p+1] = Math.round(d[p+1] + (gg * 255 - d[p+1]) * eff);
+        d[p+2] = Math.round(d[p+2] + (bb * 255 - d[p+2]) * eff);
+      }
+    }
+    if (state.ai.cutoutEnabled && state.ai.modnetAlpha) {
+      const a = state.ai.modnetAlpha;
+      for (let i = 0, p = 0; i < len; i++, p += 4) d[p + 3] = Math.round((d[p + 3] * a[i]) / 255);
+    }
+    fbCtx.putImageData(out, 0, 0);
+  }
+  let workRebuildSeq = 0;
+  let pctSeq = 0;
+
+  function markWorkDirty() { state.workDirty = true; }
+
+  async function ensureWorkBuffer(force = false) {
+    if (!state.origRGBA) return;
+    if (!force && !state.workDirty) return;
+    const seq = ++workRebuildSeq;
+    const active = getActiveLayer();
+    const below = [];
+    for (const L of state.layers) {
+      if (active && L.id === active.id) break;
+      if (!L.visible || L.opacity <= 0 || (!L.hasPixels && !L.inverted)) continue;
+      below.push({
+        visible: L.visible,
+        opacity: L.opacity,
+        inverted: L.inverted,
+        mode: L.mode,
+        targetRGB: L.targetRGB,
+        bright: L.bright,
+        contrast: L.contrast,
+        tint: L.tint,
+        inkLock: L.inkLock,
+        p5: L.p5,
+        p95: L.p95,
+        maskBytes: L.maskBytes.slice().buffer,
+      });
+    }
+
+    try {
+      const origCopy = state.origRGBA.slice().buffer;
+      const transfers = [origCopy, ...below.map(b => b.maskBytes)];
+      const res = await workerRPC.call({
+        type: 'rebuildWork',
+        origRGBA: origCopy,
+        W: state.maskW,
+        H: state.maskH,
+        layers: below,
+      }, transfers);
+      if (seq !== workRebuildSeq) return;
+      state.workRGBA = new Uint8ClampedArray(res.workRGBA);
+      state.workL = new Float32Array(res.L);
+      state.workA = new Float32Array(res.A);
+      state.workB = new Float32Array(res.B);
+      state.workDirty = false;
+    } catch (err) {
+      console.warn('rebuildWork fallback:', err);
+      state.workDirty = false;
+    }
+  }
+
+  async function recomputePercentiles(layer = getActiveLayer()) {
+    if (!layer || !state.workL) return;
+    const seq = ++pctSeq;
+    try {
+      const maskCopy = layer.maskBytes.slice().buffer;
+      const Lcopy = state.workL.slice().buffer;
+      const Acopy = state.workA.slice().buffer;
+      const Bcopy = state.workB.slice().buffer;
+      const res = await workerRPC.call({
+        type: 'percentiles',
+        mask: maskCopy,
+        L: Lcopy, A: Acopy, B: Bcopy,
+        inkLock: layer.inkLock,
+        inverted: layer.inverted,
+      }, [maskCopy, Lcopy, Acopy, Bcopy]);
+      if (seq !== pctSeq) return;
+      layer.p5 = res.p5;
+      layer.p95 = res.p95;
+      layer.hasPixels = res.hasPixels;
+      updateLayerHeaderUI();
+      requestDraw();
+    } catch {
+      layer.hasPixels = maskHasAnyPixel(layer.maskBytes);
+      updateLayerHeaderUI();
+    }
+  }
+
+  function layerSwatchCss(L) {
+    if (L.mode === 0) return 'linear-gradient(135deg,#0c0e14,#252a36,#555d70)';
+    if (L.mode === 1) return 'linear-gradient(135deg,#bcc7da,#f1f3f8,#ffffff)';
+    if (L.presetKey === 'custom' && L.customHex) return L.customHex;
+    return (PRESETS[L.presetKey] && PRESETS[L.presetKey].hex) || '#3b82f6';
+  }
+
+  function updateLayerHeaderUI() {
+    const n = state.layers.length;
+    const active = getActiveLayer();
+    btnLayers.disabled = !state.file;
+    layerBadge.textContent = String(n);
+    layerBadge.classList.toggle('show', n > 0 && !!state.file);
+
+    const hasAnyOutput = state.layers.some(L => L.visible && L.opacity > 0 && (L.hasPixels || L.inverted))
+      || !!(state.ai.cutoutEnabled && state.ai.modnetAlpha);
+    btnExport.disabled = !state.file || (!hasAnyOutput && !state.a4k.enabled);
+    btnInvertMask.disabled = !active;
+    btnInvertMask.classList.toggle('on', !!(active && active.inverted));
+    btnClearMask.disabled = !(active && active.hasPixels);
+
+    hudLayerChip.classList.toggle('show', !!state.file && !!active);
+    if (active) hudLayerChip.textContent = active.name;
+    hudModnetChip.classList.toggle('show', !!state.file && !!(state.ai.cutoutEnabled && state.ai.modnetAlpha));
+    updateUndoBtns();
+  }
+
+  function renderLayersPanel() {
+    const list = $('layerList');
+    list.innerHTML = '';
+    if (!state.layers.length) {
+      list.innerHTML = '<div class="info-box">No hay capas todavía.</div>';
+      return;
+    }
+
+    // Render top -> bottom visually
+    for (let i = state.layers.length - 1; i >= 0; i--) {
+      const L = state.layers[i];
+      const isAct = L.id === state.activeLayerId;
+      const item = document.createElement('div');
+      item.className = `layer-item${isAct ? ' active' : ''}${L.visible ? '' : ' hidden-layer'}`;
+
+      const top = document.createElement('div');
+      top.className = 'layer-top';
+
+      const sw = document.createElement('span');
+      sw.className = 'layer-swatch';
+      sw.style.background = layerSwatchCss(L);
+
+      const nm = document.createElement('div');
+      nm.className = 'layer-name';
+      nm.textContent = L.name;
+      nm.title = 'Toca para editar esta capa';
+      nm.onclick = () => selectLayer(L.id);
+
+      top.append(sw, nm);
+      if (isAct) {
+        const tg = document.createElement('span');
+        tg.className = 'layer-tag';
+        tg.textContent = 'Activa';
+        top.appendChild(tg);
+      }
+      if (L.inverted) {
+        const tg = document.createElement('span');
+        tg.className = 'layer-tag';
+        tg.style.background = 'rgba(245,158,11,0.22)';
+        tg.style.color = '#fde68a';
+        tg.textContent = 'Inv';
+        top.appendChild(tg);
+      }
+
+      const ctrls = document.createElement('div');
+      ctrls.className = 'layer-controls';
+
+      const mkBtn = (label, title, cls, disabled, fn) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `btn sm ${cls || ''}`;
+        b.textContent = label;
+        b.title = title;
+        b.disabled = !!disabled;
+        b.onclick = (e) => { e.stopPropagation(); fn(); };
+        return b;
+      };
+
+      ctrls.append(
+        mkBtn(L.visible ? 'Ojo ✓' : 'Oculta', 'Mostrar / Ocultar', L.visible ? 'toggle-on' : '', false, () => {
+          pushUndo();
+          L.visible = !L.visible;
+          previewOtherDirty = true;
+          markWorkDirty();
+          renderLayersPanel();
+          updateLayerHeaderUI();
+          requestDraw();
+          scheduleAutosave();
+        }),
+        mkBtn('↑', 'Subir capa', '', i >= state.layers.length - 1, () => moveLayer(L.id, +1)),
+        mkBtn('↓', 'Bajar capa', '', i <= 0, () => moveLayer(L.id, -1)),
+        mkBtn('Inv', 'Invertir máscara', L.inverted ? 'warn' : '', false, () => {
+          pushUndo();
+          L.inverted = !L.inverted;
+          previewOtherDirty = true;
+          if (isAct) syncControlsFromState();
+          recomputePercentiles(L);
+          renderLayersPanel();
+          updateLayerHeaderUI();
+          requestDraw();
+          scheduleAutosave();
+        }),
+        mkBtn('Dup', 'Duplicar capa', '', false, () => duplicateLayer(L.id)),
+        mkBtn('×', 'Eliminar capa', 'danger', state.layers.length <= 1, () => deleteLayer(L.id))
+      );
+
+      const opRow = document.createElement('div');
+      opRow.className = 'layer-opacity-row';
+      const opLbl = document.createElement('span');
+      opLbl.textContent = 'Opacidad';
+      const opVal = document.createElement('strong');
+      opVal.textContent = `${L.opacity}%`;
+      const opSlider = document.createElement('input');
+      opSlider.type = 'range';
+      opSlider.className = 'slider';
+      opSlider.min = '0'; opSlider.max = '100'; opSlider.step = '1';
+      opSlider.value = String(L.opacity);
+      opSlider.oninput = () => {
+        L.opacity = parseInt(opSlider.value, 10);
+        opVal.textContent = `${L.opacity}%`;
+        if (!isAct) previewOtherDirty = true;
+        markWorkDirty();
+        updateLayerHeaderUI();
+        requestDraw();
+        scheduleAutosave();
+      };
+      opRow.append(opLbl, opSlider, opVal);
+
+      item.append(top, ctrls, opRow);
+      list.appendChild(item);
+    }
+  }
+
+  function selectLayer(id) {
+    if (!state.layers.some(l => l.id === id)) return;
+    state.activeLayerId = id;
+    previewOtherDirty = true;
+    markWorkDirty();
+    syncControlsFromState();
+    uploadMaskFull();
+    renderLayersPanel();
+    updateLayerHeaderUI();
+    ensureWorkBuffer();
+    requestDraw();
+    scheduleAutosave();
+  }
+
+  function addNewLayer() {
+    if (!state.file) return;
+    pushUndo();
+    const used = state.layers.length;
+    const keys = Object.keys(PRESETS);
+    const presetKey = keys[used % keys.length];
+    const L = createEmptyLayer(presetKey);
+    state.layers.push(L);
+    state.activeLayerId = L.id;
+    previewOtherDirty = true;
+    markWorkDirty();
+    syncControlsFromState();
+    uploadMaskFull();
+    renderLayersPanel();
+    updateLayerHeaderUI();
+    ensureWorkBuffer();
+    requestDraw();
+    scheduleAutosave();
+    showToast(`Nueva capa creada (${L.name})`, 1600);
+  }
+
+  function duplicateLayer(id) {
+    const idx = state.layers.findIndex(x => x.id === id);
+    if (idx < 0) return;
+    pushUndo();
+    const src = state.layers[idx];
+    const copy = {
+      ...src,
+      id: uid(),
+      name: `${src.name} (copia)`,
+      targetRGB: [...src.targetRGB],
+      maskBytes: src.maskBytes.slice(),
+    };
+    state.layers.splice(idx + 1, 0, copy);
+    state.activeLayerId = copy.id;
+    previewOtherDirty = true;
+    markWorkDirty();
+    syncControlsFromState();
+    uploadMaskFull();
+    renderLayersPanel();
+    updateLayerHeaderUI();
+    ensureWorkBuffer();
+    requestDraw();
+    scheduleAutosave();
+  }
+
+  function deleteLayer(id) {
+    if (state.layers.length <= 1) return;
+    const idx = state.layers.findIndex(x => x.id === id);
+    if (idx < 0) return;
+    pushUndo();
+    state.layers.splice(idx, 1);
+    if (state.activeLayerId === id) {
+      state.activeLayerId = state.layers[Math.min(idx, state.layers.length - 1)].id;
+    }
+    previewOtherDirty = true;
+    markWorkDirty();
+    syncControlsFromState();
+    uploadMaskFull();
+    renderLayersPanel();
+    updateLayerHeaderUI();
+    ensureWorkBuffer();
+    requestDraw();
+    scheduleAutosave();
+  }
+
+  function moveLayer(id, dir) {
+    const idx = state.layers.findIndex(x => x.id === id);
+    const dst = idx + dir;
+    if (idx < 0 || dst < 0 || dst >= state.layers.length) return;
+    pushUndo();
+    const [item] = state.layers.splice(idx, 1);
+    state.layers.splice(dst, 0, item);
+    previewOtherDirty = true;
+    markWorkDirty();
+    renderLayersPanel();
+    requestDraw();
+    ensureWorkBuffer();
+    scheduleAutosave();
+  }
+
+  /* ───────────────────────────────────────────────────────────────
+   * 8. ASYNC FHD / HD IMAGE LOADER (Zero UI freeze)
+   * ─────────────────────────────────────────────────────────────── */
+  function loadHtmlImage(blob) {
+    return new Promise((res, rej) => {
+      const u = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => { URL.revokeObjectURL(u); res(img); };
+      img.onerror = () => { URL.revokeObjectURL(u); rej(new Error('Formato no soportado')); };
+      img.src = u;
+    });
+  }
+
+  async function decodeImage(blob) {
+    if ('createImageBitmap' in window) {
+      try { return await createImageBitmap(blob, { imageOrientation: 'from-image' }); }
+      catch {}
+    }
+    return await loadHtmlImage(blob);
+  }
+
+  async function loadImageFile(file, restoreData = null) {
+    if (!file) return;
+    setBusy(true, 'Cargando imagen…');
+    let src = null, dc = null, mc = null;
+
+    try {
+      src = await decodeImage(file);
+      const natW = src.width || src.naturalWidth;
+      const natH = src.height || src.naturalHeight;
+      if (!natW || !natH) throw new Error('Imagen inválida');
+
+      const dScale = Math.min(1, GPU_MAX_EDGE / Math.max(natW, natH));
+      const dispW = Math.max(1, Math.round(natW * dScale));
+      const dispH = Math.max(1, Math.round(natH * dScale));
+      dc = document.createElement('canvas');
+      dc.width = dispW; dc.height = dispH;
+      const dctx = dc.getContext('2d');
+      dctx.imageSmoothingEnabled = true;
+      dctx.imageSmoothingQuality = 'high';
+      dctx.drawImage(src, 0, 0, dispW, dispH);
+
+      const mScale = Math.min(1, MASK_MAX_EDGE / Math.max(natW, natH));
+      const maskW = Math.max(1, Math.round(natW * mScale));
+      const maskH = Math.max(1, Math.round(natH * mScale));
+      mc = document.createElement('canvas');
+      mc.width = maskW; mc.height = maskH;
+      const mctx = mc.getContext('2d', { willReadFrequently: true });
+      mctx.drawImage(dc, 0, 0, maskW, maskH);
+      const origRGBA = new Uint8ClampedArray(mctx.getImageData(0, 0, maskW, maskH).data);
+      mc.width = mc.height = 0; mc = null;
+
+      if (src.close) src.close();
+      src = null;
+
+      // Offload RGB -> Oklab to Worker
+      const rgbaTransfer = origRGBA.slice().buffer;
+      const labRes = await workerRPC.call({ type: 'rgbToOklab', rgba: rgbaTransfer }, [rgbaTransfer]);
+
+      // Reset AI caches tied to previous image
+      disposeSamEmbeddings();
+      state.ai.modnetAlpha = null;
+      state.ai.cutoutEnabled = false;
+      state.ai.expUseCutout = false;
+      state.ai.mpCatMask = null;
+      state.ai.mpSelectedCats.clear();
+      syncAIUI();
+
+      clearPreviewCaches();
+      state.file = file;
+      state.fileName = file.name || 'imagen.png';
+      state.fileMime = file.type || 'image/png';
+      state.natW = natW; state.natH = natH;
+      state.dispW = dispW; state.dispH = dispH;
+      state.maskW = maskW; state.maskH = maskH;
+      state.origRGBA = origRGBA;
+      state.workRGBA = new Uint8ClampedArray(origRGBA);
+      state.workL = new Float32Array(labRes.L);
+      state.workA = new Float32Array(labRes.A);
+      state.workB = new Float32Array(labRes.B);
+      state.workDirty = false;
+      state.undoStack = [];
+      state.redoStack = [];
+      state.lassoPts = [];
+      state.polyPts = [];
+
+      if (restoreData && Array.isArray(restoreData.layers) && restoreData.layers.length &&
+          restoreData.maskW === maskW && restoreData.maskH === maskH) {
+        state.layers = restoreData.layers.map(l => ({
+          ...l,
+          targetRGB: [...l.targetRGB],
+          maskBytes: new Uint8Array(l.maskBytes),
+        }));
+        state.activeLayerId = restoreData.activeLayerId || state.layers[state.layers.length - 1].id;
+        if (restoreData.a4k) Object.assign(state.a4k, restoreData.a4k);
+      } else {
+        const first = createEmptyLayer('black');
+        first.name = 'Capa 1 · Negro';
+        state.layers = [first];
+        state.activeLayerId = first.id;
+      }
+
+      if (USE_GL) {
+        glCanvas.width = dispW; glCanvas.height = dispH;
+        const { gl, origTex } = GL;
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, origTex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, dc);
+        dc.width = dc.height = 0; dc = null;
+        glCanvas.classList.remove('hidden');
+        fbCanvas.classList.add('hidden');
+      } else {
+        fbOrigCanvas = dc; dc = null;
+        fbCanvas.classList.remove('hidden');
+        glCanvas.classList.add('hidden');
+      }
+
+      overlayCanvas.classList.remove('hidden');
+      emptyState.classList.add('hidden');
+      btnCompare.disabled = false;
+      previewA4KDirty = true;
+      previewOtherDirty = true;
+
+      syncControlsFromState();
+      syncA4KUI();
+      uploadMaskFull();
+      renderLayersPanel();
+      updateLayerHeaderUI();
+      fitView();
+      requestDraw();
+      renderOverlay();
+      if (restoreData) showToast(`Sesión recuperada (${state.layers.length} capa${state.layers.length > 1 ? 's' : ''})`);
+      else showToast(`${natW}×${natH} lista (másc. ${maskW}×${maskH})`);
+      scheduleAutosave();
+    } catch (err) {
+      showToast('Error al cargar: ' + (err.message || 'archivo inválido'), 2800);
+    } finally {
+      if (src && src.close) src.close();
+      if (dc) dc.width = dc.height = 0;
+      if (mc) mc.width = mc.height = 0;
+      setBusy(false);
+    }
+  }
+
+  /* ───────────────────────────────────────────────────────────────
+   * 9. VIEWPORT, ZOOM, COORDINATES & OVERLAY RENDERER
+   * ─────────────────────────────────────────────────────────────── */
+  function activeCanvas() { return USE_GL ? glCanvas : fbCanvas; }
+
+  function applyViewTransform() {
+    const c = activeCanvas();
+    const { fitW, fitH, scale, tx, ty } = state.view;
+    c.style.width = fitW + 'px';
+    c.style.height = fitH + 'px';
+    c.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
+
+    const sr = stage.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const ow = Math.max(1, Math.round(sr.width * dpr));
+    const oh = Math.max(1, Math.round(sr.height * dpr));
+    if (overlayCanvas.width !== ow || overlayCanvas.height !== oh) {
+      overlayCanvas.width = ow; overlayCanvas.height = oh;
+      overlayCanvas.style.width = sr.width + 'px';
+      overlayCanvas.style.height = sr.height + 'px';
+    }
+
+    btnZoomReset.classList.toggle('show', !!state.file && Math.abs(scale - 1) > 0.04);
+    btnZoomReset.textContent = Math.round(scale * 100) + '%';
+    renderOverlay();
+  }
+
+  function fitView() {
+    if (!state.file) return;
+    const sr = stage.getBoundingClientRect();
+    const pad = 16;
+    const aw = Math.max(80, sr.width - pad);
+    const ah = Math.max(80, sr.height - pad);
+    const ar = state.natW / state.natH;
+    let fitW = aw, fitH = fitW / ar;
+    if (fitH > ah) { fitH = ah; fitW = fitH * ar; }
+    state.view = { fitW, fitH, scale: 1, tx: (sr.width - fitW) / 2, ty: (sr.height - fitH) / 2 };
+    applyViewTransform();
+  }
+
+  function clientToMask(clientX, clientY) {
+    const sr = stage.getBoundingClientRect();
+    const u = ((clientX - sr.left) - state.view.tx) / (state.view.fitW * state.view.scale);
+    const v = ((clientY - sr.top) - state.view.ty) / (state.view.fitH * state.view.scale);
+    return { u, v, mx: u * state.maskW, my: v * state.maskH, inBounds: u >= 0 && u <= 1 && v >= 0 && v <= 1 };
+  }
+
+  function maskToOverlay(mx, my) {
+    const { fitW, fitH, scale, tx, ty } = state.view;
+    return [
+      tx + (mx / state.maskW) * fitW * scale,
+      ty + (my / state.maskH) * fitH * scale,
+    ];
+  }
+
+  function renderOverlay() {
+    if (!state.file) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const ctx = overlayCtx;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, overlayCanvas.width / dpr, overlayCanvas.height / dpr);
+
+    // 1. SlimSAM preview mask (translucent violet)
+    if (state.ai.samPreviewMask && state.tool === 'sam') {
+      const m = state.ai.samPreviewMask;
+      const tmp = document.createElement('canvas');
+      tmp.width = state.maskW; tmp.height = state.maskH;
+      const tctx = tmp.getContext('2d');
+      const id = tctx.createImageData(state.maskW, state.maskH);
+      const d = id.data;
+      for (let i = 0, p = 0; i < m.length; i++, p += 4) {
+        if (m[i] > 20) { d[p] = 139; d[p + 1] = 92; d[p + 2] = 246; d[p + 3] = Math.round(m[i] * 0.48); }
+      }
+      tctx.putImageData(id, 0, 0);
+      const { tx, ty, fitW, fitH, scale } = state.view;
+      ctx.drawImage(tmp, tx, ty, fitW * scale, fitH * scale);
+      tmp.width = tmp.height = 0;
+    }
+
+    // 2. Active Lasso path
+    if (state.lassoPts.length > 1) {
+      ctx.save();
+      ctx.beginPath();
+      const [x0, y0] = maskToOverlay(state.lassoPts[0].mx, state.lassoPts[0].my);
+      ctx.moveTo(x0, y0);
+      for (let i = 1; i < state.lassoPts.length; i++) {
+        const [x, y] = maskToOverlay(state.lassoPts[i].mx, state.lassoPts[i].my);
+        ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = state.boolMode === 'add' ? 'rgba(16,185,129,0.18)' : 'rgba(239,68,68,0.18)';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = state.boolMode === 'add' ? '#34d399' : '#f87171';
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 3. Active Polygon path
+    if (state.polyPts.length > 0) {
+      ctx.save();
+      ctx.beginPath();
+      const [x0, y0] = maskToOverlay(state.polyPts[0].mx, state.polyPts[0].my);
+      ctx.moveTo(x0, y0);
+      for (let i = 1; i < state.polyPts.length; i++) {
+        const [x, y] = maskToOverlay(state.polyPts[i].mx, state.polyPts[i].my);
+        ctx.lineTo(x, y);
+      }
+      if (state.polyPts.length >= 3) {
+        ctx.fillStyle = state.boolMode === 'add' ? 'rgba(16,185,129,0.16)' : 'rgba(239,68,68,0.16)';
+        ctx.fill();
+      }
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = state.boolMode === 'add' ? '#34d399' : '#f87171';
+      ctx.stroke();
+
+      for (let i = 0; i < state.polyPts.length; i++) {
+        const [x, y] = maskToOverlay(state.polyPts[i].mx, state.polyPts[i].my);
+        ctx.beginPath();
+        ctx.arc(x, y, i === 0 ? 7 : 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = i === 0 ? '#ffffff' : (state.boolMode === 'add' ? '#10b981' : '#ef4444');
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#0f0f13';
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 4. SlimSAM +/- prompt pins
+    if (state.ai.samPoints.length > 0 && state.tool === 'sam') {
+      for (const pt of state.ai.samPoints) {
+        const [x, y] = maskToOverlay(pt.x, pt.y);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x, y, 8, 0, Math.PI * 2);
+        ctx.fillStyle = pt.label === 1 ? '#10b981' : '#ef4444';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(pt.label === 1 ? '+' : '−', x, y + 0.5);
+        ctx.restore();
+      }
+    }
+
+    polyActions.classList.toggle('show', state.tool === 'poly' && state.polyPts.length > 0);
+    polyCount.textContent = `${state.polyPts.length} pt${state.polyPts.length === 1 ? '' : 's'}`;
+  }
+
+  /* ───────────────────────────────────────────────────────────────
+   * 10. UNDO / REDO (Full real-layer snapshots)
+   * ─────────────────────────────────────────────────────────────── */
+  function captureSnapshot() {
+    return {
+      activeLayerId: state.activeLayerId,
+      layers: state.layers.map(L => ({
+        ...L,
+        targetRGB: [...L.targetRGB],
+        maskBytes: L.maskBytes.slice(),
+      })),
+    };
+  }
+
+  function pushUndo(snap = captureSnapshot()) {
+    state.undoStack.push(snap);
+    if (state.undoStack.length > MAX_UNDO) state.undoStack.shift();
+    state.redoStack = [];
+    updateUndoBtns();
+  }
+
+  function applySnapshot(snap) {
+    state.layers = snap.layers.map(L => ({
+      ...L,
+      targetRGB: [...L.targetRGB],
+      maskBytes: L.maskBytes.slice(),
+    }));
+    state.activeLayerId = snap.activeLayerId;
+    previewOtherDirty = true;
+    markWorkDirty();
+    syncControlsFromState();
+    uploadMaskFull();
+    renderLayersPanel();
+    updateLayerHeaderUI();
+    ensureWorkBuffer();
+    requestDraw();
+    scheduleAutosave();
+  }
+
+  function updateUndoBtns() {
+    btnUndo.disabled = state.undoStack.length === 0;
+    btnRedo.disabled = state.redoStack.length === 0;
+  }
+
+  function undo() {
+    if (!state.undoStack.length) return;
+    state.redoStack.push(captureSnapshot());
+    applySnapshot(state.undoStack.pop());
+  }
+
+  function redo() {
+    if (!state.redoStack.length) return;
+    state.undoStack.push(captureSnapshot());
+    applySnapshot(state.redoStack.pop());
+  }
+
+  /* ───────────────────────────────────────────────────────────────
+   * 11. BRUSH, ERASER, WAND (WORKER), LASSO/POLY & DESPECKLE
+   * ─────────────────────────────────────────────────────────────── */
+  function brushMaskRadius() {
+    const pxPerMask = (state.view.fitW * state.view.scale) / state.maskW;
+    return Math.max(1.5, state.brushSize / Math.max(0.05, pxPerMask));
+  }
+
+  function paintDab(mx, my, rad, erase, refL) {
+    const L = getActiveLayer();
+    if (!L) return [0, 0, 0, 0];
+    const W = state.maskW, H = state.maskH;
+    const x0 = clamp(Math.floor(mx - rad), 0, W - 1);
+    const y0 = clamp(Math.floor(my - rad), 0, H - 1);
+    const x1 = clamp(Math.ceil(mx + rad), 0, W - 1);
+    const y1 = clamp(Math.ceil(my + rad), 0, H - 1);
+    const m = L.maskBytes;
+    const r2 = rad * rad;
+    const useEdge = !erase && L.inkLock && refL !== null;
+
+    for (let y = y0; y <= y1; y++) {
+      const dy = y - my, dy2 = dy * dy, row = y * W;
+      for (let x = x0; x <= x1; x++) {
+        const dx = x - mx, d2 = dx * dx + dy2;
+        if (d2 > r2) continue;
+        const dist = Math.sqrt(d2) / rad;
+        const falloff = dist < 0.65 ? 1 : (1 - (dist - 0.65) / 0.35);
+        let alpha = falloff * falloff * (3 - 2 * falloff);
+        const idx = row + x;
+        if (useEdge) {
+          const lum = state.workL[idx], chr = Math.hypot(state.workA[idx], state.workB[idx]);
+          if (refL > 0.28 && lum < 0.20 && chr < 0.06) alpha *= 0.12;
+        }
+        const v = Math.round(alpha * 255);
+        if (erase) { const nv = 255 - v; if (nv < m[idx]) m[idx] = nv; }
+        else { if (v > m[idx]) m[idx] = v; }
+      }
+    }
+    if (!erase) L.hasPixels = true;
+    return [x0, y0, x1, y1];
+  }
+
+  function paintSegment(ax, ay, bx, by, rad, erase, refL) {
+    const dist = Math.hypot(bx - ax, by - ay);
+    const n = Math.max(1, Math.ceil(dist / Math.max(1, rad * 0.28)));
+    let minX = state.maskW, minY = state.maskH, maxX = 0, maxY = 0;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      const [x0, y0, x1, y1] = paintDab(ax + (bx - ax) * t, ay + (by - ay) * t, rad, erase, refL);
+      if (x0 < minX) minX = x0;
+      if (y0 < minY) minY = y0;
+      if (x1 > maxX) maxX = x1;
+      if (y1 > maxY) maxY = y1;
+    }
+    uploadMaskRect(minX, minY, maxX, maxY);
+  }
+
+  async function runMagicWand(sx, sy) {
+    const L = getActiveLayer();
+    if (!L) return;
+    setBusy(true, state.wandGlobal ? 'Varita global…' : 'Seleccionando…');
+    try {
+      await ensureWorkBuffer();
+      const snap = captureSnapshot();
+      const maskCopy = L.maskBytes.slice().buffer;
+      const Lcopy = state.workL.slice().buffer;
+      const Acopy = state.workA.slice().buffer;
+      const Bcopy = state.workB.slice().buffer;
+      const res = await workerRPC.call({
+        type: 'wand',
+        W: state.maskW, H: state.maskH,
+        sx, sy,
+        tol: state.wandTol,
+        inkLock: L.inkLock,
+        globalMode: state.wandGlobal,
+        restrict: state.wandRestrict && L.hasPixels,
+        inverted: L.inverted,
+        mask: maskCopy,
+        L: Lcopy, A: Acopy, B: Bcopy,
+      }, [maskCopy, Lcopy, Acopy, Bcopy]);
+
+      pushUndo(snap);
+      L.maskBytes = new Uint8Array(res.mask);
+      L.p5 = res.p5;
+      L.p95 = res.p95;
+      L.hasPixels = res.hasPixels;
+      uploadMaskRect(res.minX, res.minY, res.maxX, res.maxY);
+      updateLayerHeaderUI();
+      requestDraw();
+      scheduleAutosave();
+      showToast(res.filled > 0 ? `${state.wandGlobal ? 'Global' : 'Contigua'}: ${res.filled.toLocaleString()} px` : 'Sin píxeles coincidentes', 1600);
+    } catch (err) {
+      showToast('Error varita: ' + err.message, 2200);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function rasterizePolygon(pts, mode = state.boolMode) {
+    const L = getActiveLayer();
+    if (!L || pts.length < 3) return;
+    pushUndo();
+    const W = state.maskW, H = state.maskH;
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.moveTo(pts[0].mx, pts[0].my);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].mx, pts[i].my);
+    ctx.closePath();
+    ctx.fill();
+    const data = ctx.getImageData(0, 0, W, H).data;
+    c.width = c.height = 0;
+
+    const m = L.maskBytes;
+    for (let i = 0, p = 3; i < m.length; i++, p += 4) {
+      const a = data[p];
+      if (a === 0) continue;
+      if (mode === 'add') { if (a > m[i]) m[i] = a; }
+      else { const nv = Math.max(0, m[i] - a); m[i] = nv; }
+    }
+    uploadMaskFull();
+    recomputePercentiles(L);
+    scheduleAutosave();
+    showToast(mode === 'add' ? 'Área sumada a la máscara' : 'Área restada de la máscara', 1500);
+  }
+
+  async function runDespeckle() {
+    const L = getActiveLayer();
+    if (!L || !L.hasPixels) { showToast('Primero selecciona un área'); return; }
+    setBusy(true, 'Limpiando manchas…');
+    try {
+      const snap = captureSnapshot();
+      const maskCopy = L.maskBytes.slice().buffer;
+      const res = await workerRPC.call({
+        type: 'despeckle',
+        W: state.maskW, H: state.maskH,
+        minSize: state.despeckleN,
+        mask: maskCopy,
+      }, [maskCopy]);
+      pushUndo(snap);
+      L.maskBytes = new Uint8Array(res.mask);
+      uploadMaskFull();
+      await recomputePercentiles(L);
+      scheduleAutosave();
+      showToast(`Listo: -${res.removed} islas, +${res.filled} huecos rellenados`, 2200);
+    } catch (err) {
+      showToast('Error despeckle: ' + err.message, 2200);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /* ───────────────────────────────────────────────────────────────
+   * 12. POINTER EVENTS (Touch/Mouse/Pinch/Pan/Lasso/Poly/SAM)
+   * ─────────────────────────────────────────────────────────────── */
+  const pointers = new Map();
+  let isDrawing = false;
+  let preStrokeSnap = null;
+  let lastPt = null;
+  let strokeRefL = null;
+  let panGesture = null; // { startX, startY, lastX, lastY, pt, moved }
+  let pinch = null;
+
+  function showCursorAt(clientX, clientY) {
+    if (!state.file || (state.tool !== 'brush' && state.tool !== 'erase') || pointers.size >= 2) {
+      brushCursor.style.display = 'none';
+      return;
+    }
+    const d = state.brushSize * 2;
+    brushCursor.style.width = d + 'px';
+    brushCursor.style.height = d + 'px';
+    brushCursor.style.left = clientX + 'px';
+    brushCursor.style.top = clientY + 'px';
+    brushCursor.style.display = 'block';
+  }
+
+  stage.addEventListener('pointerdown', (e) => {
+    if (!state.file) return;
+    if (e.target.closest('.drawer, .poly-actions, .zoom-reset, .stage-chip')) return;
+    stage.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pointers.size === 2) {
+      panGesture = null;
+      state.lassoPts = [];
+      if (isDrawing && preStrokeSnap) {
+        applySnapshot(preStrokeSnap);
+        preStrokeSnap = null;
+        isDrawing = false;
+      }
+      brushCursor.style.display = 'none';
+      const pts = Array.from(pointers.values());
+      const sr = stage.getBoundingClientRect();
+      pinch = {
+        startDist: Math.max(12, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y)),
+        startScale: state.view.scale,
+        startMidX: (pts[0].x + pts[1].x) / 2 - sr.left,
+        startMidY: (pts[0].y + pts[1].y) / 2 - sr.top,
+        startTx: state.view.tx,
+        startTy: state.view.ty,
+      };
+      renderOverlay();
+      return;
+    }
+    if (pointers.size > 2) return;
+
+    const pt = clientToMask(e.clientX, e.clientY);
+
+    // Tap-based tools (Wand, Poly, SAM): defer tap until pointerup so dragging pans!
+    if (state.tool === 'wand' || state.tool === 'poly' || state.tool === 'sam') {
+      panGesture = { startX: e.clientX, startY: e.clientY, lastX: e.clientX, lastY: e.clientY, pt, moved: false };
+      return;
+    }
+
+    if (!pt.inBounds) return;
+
+    // Lasso freehand
+    if (state.tool === 'lasso') {
+      isDrawing = true;
+      state.lassoPts = [pt];
+      renderOverlay();
+      return;
+    }
+
+    // Brush / Eraser
+    const L = getActiveLayer();
+    if (!L) return;
+    preStrokeSnap = captureSnapshot();
+    isDrawing = true;
+    lastPt = pt;
+    const sx = clamp(Math.round(pt.mx), 0, state.maskW - 1);
+    const sy = clamp(Math.round(pt.my), 0, state.maskH - 1);
+    strokeRefL = state.workL[sy * state.maskW + sx];
+    showCursorAt(e.clientX, e.clientY);
+    const [x0, y0, x1, y1] = paintDab(pt.mx, pt.my, brushMaskRadius(), state.tool === 'erase', strokeRefL);
+    uploadMaskRect(x0, y0, x1, y1);
+  });
+
+  stage.addEventListener('pointermove', (e) => {
+    if (!state.file) return;
+    if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pointers.size >= 2 && pinch) {
+      const pts = Array.from(pointers.values());
+      const sr = stage.getBoundingClientRect();
+      const midX = (pts[0].x + pts[1].x) / 2 - sr.left;
+      const midY = (pts[0].y + pts[1].y) / 2 - sr.top;
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      const newScale = clamp(pinch.startScale * (dist / pinch.startDist), 0.7, 6);
+      const ratio = newScale / pinch.startScale;
+      state.view.scale = newScale;
+      state.view.tx = midX - (pinch.startMidX - pinch.startTx) * ratio;
+      state.view.ty = midY - (pinch.startMidY - pinch.startTy) * ratio;
+      applyViewTransform();
+      return;
+    }
+
+    if (panGesture && pointers.size === 1) {
+      if (!panGesture.moved && Math.hypot(e.clientX - panGesture.startX, e.clientY - panGesture.startY) > 8) {
+        panGesture.moved = true;
+      }
+      if (panGesture.moved) {
+        state.view.tx += (e.clientX - panGesture.lastX);
+        state.view.ty += (e.clientY - panGesture.lastY);
+        applyViewTransform();
+      }
+      panGesture.lastX = e.clientX;
+      panGesture.lastY = e.clientY;
+      return;
+    }
+
+    if (state.tool === 'lasso' && isDrawing) {
+      const pt = clientToMask(e.clientX, e.clientY);
+      const prev = state.lassoPts[state.lassoPts.length - 1];
+      if (!prev || Math.hypot(pt.mx - prev.mx, pt.my - prev.my) > 2.5) {
+        state.lassoPts.push(pt);
+        renderOverlay();
+      }
+      return;
+    }
+
+    if (e.pointerType === 'mouse' && !isDrawing) showCursorAt(e.clientX, e.clientY);
+    if (!isDrawing || !lastPt) return;
+    showCursorAt(e.clientX, e.clientY);
+    const pt = clientToMask(e.clientX, e.clientY);
+    paintSegment(lastPt.mx, lastPt.my, pt.mx, pt.my, brushMaskRadius(), state.tool === 'erase', strokeRefL);
+    lastPt = pt;
+  });
+
+  function endStagePointer(e) {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinch = null;
+    if (e.pointerType !== 'mouse') brushCursor.style.display = 'none';
+
+    if (panGesture && pointers.size === 0) {
+      const pg = panGesture;
+      panGesture = null;
+      if (!pg.moved && pg.pt.inBounds) {
+        if (state.tool === 'wand') {
+          runMagicWand(pg.pt.mx, pg.pt.my);
+        } else if (state.tool === 'poly') {
+          // Auto-close if user taps near first point (>= 3 pts)
+          if (state.polyPts.length >= 3) {
+            const [sx0, sy0] = maskToOverlay(state.polyPts[0].mx, state.polyPts[0].my);
+            const [sx1, sy1] = maskToOverlay(pg.pt.mx, pg.pt.my);
+            if (Math.hypot(sx1 - sx0, sy1 - sy0) <= 22) {
+              const pts = state.polyPts.slice();
+              state.polyPts = [];
+              rasterizePolygon(pts, state.boolMode);
+              renderOverlay();
+              return;
+            }
+          }
+          state.polyPts.push(pg.pt);
+          renderOverlay();
+        } else if (state.tool === 'sam') {
+          handleSamTap(pg.pt.mx, pg.pt.my);
+        }
+      }
+      return;
+    }
+
+    if (state.tool === 'lasso' && isDrawing && pointers.size === 0) {
+      isDrawing = false;
+      const pts = state.lassoPts.slice();
+      state.lassoPts = [];
+      if (pts.length >= 3) rasterizePolygon(pts, state.boolMode);
+      renderOverlay();
+      return;
+    }
+
+    if (isDrawing && pointers.size === 0) {
+      isDrawing = false;
+      lastPt = null;
+      if (preStrokeSnap) { pushUndo(preStrokeSnap); preStrokeSnap = null; }
+      recomputePercentiles();
+      scheduleAutosave();
+    }
+  }
+  stage.addEventListener('pointerup', endStagePointer);
+  stage.addEventListener('pointercancel', endStagePointer);
+  stage.addEventListener('pointerleave', () => { if (!isDrawing) brushCursor.style.display = 'none'; });
+
+  stage.addEventListener('wheel', (e) => {
+    if (!state.file || e.target.closest('.drawer')) return;
+    e.preventDefault();
+    const sr = stage.getBoundingClientRect();
+    const mx = e.clientX - sr.left, my = e.clientY - sr.top;
+    const oldS = state.view.scale;
+    const newS = clamp(oldS * (e.deltaY < 0 ? 1.14 : 0.88), 0.7, 6);
+    const r = newS / oldS;
+    state.view.scale = newS;
+    state.view.tx = mx - (mx - state.view.tx) * r;
+    state.view.ty = my - (my - state.view.ty) * r;
+    applyViewTransform();
+  }, { passive: false });
+
+  stage.addEventListener('dragover', (e) => { e.preventDefault(); emptyState.classList.add('dragover'); });
+  stage.addEventListener('dragleave', () => emptyState.classList.remove('dragover'));
+  stage.addEventListener('drop', (e) => {
+    e.preventDefault();
+    emptyState.classList.remove('dragover');
+    if (e.dataTransfer?.files?.[0]) loadImageFile(e.dataTransfer.files[0]);
+  });
+
+  /* ───────────────────────────────────────────────────────────────
+   * 13. AI RUNTIME MANAGER (Lazy load, WASM 1 thread, max 1 model)
+   *     - SlimSAM: Xenova/slimsam-77-uniform (q8)
+   *     - MODNet:  Xenova/modnet (fp32, NEVER q8/int8)
+   *     - MediaPipe: selfie_multiclass_256x256.tflite
+   * ─────────────────────────────────────────────────────────────── */
+  function setAIStatus(text, pct = null) {
+    $('aiStatusText').textContent = text;
+    const track = $('aiProgressTrack');
+    const fill = $('aiProgressFill');
+    const pctEl = $('aiPctLabel');
+    if (pct === null) {
+      track.classList.remove('show');
+      pctEl.textContent = '';
+    } else {
+      track.classList.add('show');
+      const v = clamp(Math.round(pct), 0, 100);
+      fill.style.width = v + '%';
+      pctEl.textContent = v + '%';
+    }
+  }
+
+  function syncAIUI() {
+    const names = { sam: 'SlimSAM (~15 MB)', modnet: 'MODNet fp32 (~26 MB)', mp: 'MediaPipe (~16 MB)' };
+    $('aiLoadedLabel').textContent = state.ai.activeKind
+      ? `En RAM: ${names[state.ai.activeKind]}`
+      : 'Sin modelo en memoria (0 MB)';
+    $('btnFreeRAM').disabled = !state.ai.activeKind || state.ai.busy;
+    aiBadge.classList.toggle('show', !!state.ai.activeKind);
+    btnAI.classList.toggle('active', !!state.ai.activeKind);
+
+    const hasSamPts = state.ai.samPoints.length > 0;
+    $('btnSamReset').disabled = !hasSamPts;
+    $('btnSamCommit').disabled = !state.ai.samPreviewMask;
+    $('samPtsInfo').textContent = hasSamPts
+      ? `${state.ai.samPoints.length} pt${state.ai.samPoints.length > 1 ? 's' : ''}`
+      : '';
+
+    const hasModnet = !!state.ai.modnetAlpha;
+    $('btnModnetMaskFg').disabled = !hasModnet;
+    $('btnModnetMaskBg').disabled = !hasModnet;
+    $('btnModnetCutout').disabled = !hasModnet;
+    $('btnModnetCutout').textContent = state.ai.cutoutEnabled ? 'Quitar recorte' : 'Aplicar recorte';
+
+    $('btnExpCutout').disabled = !hasModnet;
+    $('btnExpCutout').textContent = hasModnet ? (state.ai.expUseCutout ? 'Sí' : 'No') : 'No disp.';
+    $('btnExpCutout').classList.toggle('on', hasModnet && state.ai.expUseCutout);
+
+    const hasMP = !!state.ai.mpCatMask;
+    document.querySelectorAll('#mpChips [data-mp]').forEach(btn => {
+      const cat = parseInt(btn.dataset.mp, 10);
+      btn.disabled = !hasMP;
+      btn.classList.toggle('active', state.ai.mpSelectedCats.has(cat));
+    });
+  }
+
+  function disposeSamEmbeddings() {
+    if (state.ai.samEmbeddings) {
+      for (const v of Object.values(state.ai.samEmbeddings)) {
+        if (v && typeof v.dispose === 'function') { try { v.dispose(); } catch {} }
+      }
+      state.ai.samEmbeddings = null;
+    }
+    state.ai.samImageInputs = null;
+    state.ai.samOrigSize = null;
+    state.ai.samReshapedSize = null;
+    state.ai.samPoints = [];
+    state.ai.samPreviewMask = null;
+  }
+
+  async function disposeActiveAI(silent = false) {
+    disposeSamEmbeddings();
+    if (state.ai.model && typeof state.ai.model.dispose === 'function') {
+      try { await state.ai.model.dispose(); } catch {}
+    }
+    if (state.ai.mpSegmenter && typeof state.ai.mpSegmenter.close === 'function') {
+      try { state.ai.mpSegmenter.close(); } catch {}
+    }
+    state.ai.model = null;
+    state.ai.processor = null;
+    state.ai.mpSegmenter = null;
+    state.ai.activeKind = null;
+    renderOverlay();
+    syncAIUI();
+    if (!silent) {
+      setAIStatus('Memoria de IA liberada.');
+      showToast('RAM de IA liberada', 1600);
+    }
+  }
+
+  async function ensureTransformersLib() {
+    if (state.ai.libTF) return state.ai.libTF;
+    setAIStatus('Cargando runtime Transformers.js…', 5);
+    const mod = await import(TRANSFORMERS_CDN);
+    // Strict rule: single-thread WASM (no SharedArrayBuffer / no COOP/COEP)
+    mod.env.allowLocalModels = false;
+    mod.env.useBrowserCache = true;
+    if (mod.env.backends && mod.env.backends.onnx && mod.env.backends.onnx.wasm) {
+      mod.env.backends.onnx.wasm.numThreads = 1;
+      mod.env.backends.onnx.wasm.proxy = false;
+    }
+    state.ai.libTF = mod;
+    return mod;
+  }
+
+  function makeProgressCallback(label) {
+    return (info) => {
+      if (info && info.status === 'progress' && typeof info.progress === 'number') {
+        setAIStatus(`${label}: descargando ${info.file || 'pesos'}…`, info.progress);
+      } else if (info && info.status === 'initiate') {
+        setAIStatus(`${label}: preparando…`, 2);
+      } else if (info && info.status === 'done') {
+        setAIStatus(`${label}: inicializando…`, 100);
+      }
+    };
+  }
+
+  function buildCanvasFromWorkRGBA(maxEdge = 1024) {
+    const srcW = state.maskW, srcH = state.maskH;
+    const sc = Math.min(1, maxEdge / Math.max(srcW, srcH));
+    const W = Math.max(1, Math.round(srcW * sc));
+    const H = Math.max(1, Math.round(srcH * sc));
+    const tmp = document.createElement('canvas');
+    tmp.width = srcW; tmp.height = srcH;
+    const tctx = tmp.getContext('2d');
+    const id = tctx.createImageData(srcW, srcH);
+    id.data.set(state.origRGBA);
+    tctx.putImageData(id, 0, 0);
+    if (W === srcW && H === srcH) return tmp;
+    const out = document.createElement('canvas');
+    out.width = W; out.height = H;
+    out.getContext('2d').drawImage(tmp, 0, 0, W, H);
+    tmp.width = tmp.height = 0;
+    return out;
+  }
+
+  async function ensureSlimSAMLoaded() {
+    if (state.ai.activeKind === 'sam' && state.ai.model && state.ai.processor) return true;
+    await disposeActiveAI(true);
+    const tf = await ensureTransformersLib();
+    const modelId = 'Xenova/slimsam-77-uniform';
+    const cb = makeProgressCallback('SlimSAM');
+    state.ai.model = await tf.SamModel.from_pretrained(modelId, {
+      dtype: 'q8',
+      device: 'wasm',
+      progress_callback: cb,
+    });
+    state.ai.processor = await tf.AutoProcessor.from_pretrained(modelId, { progress_callback: cb });
+    state.ai.activeKind = 'sam';
+    syncAIUI();
+    return true;
+  }
+
+  async function ensureSamEmbeddings() {
+    if (state.ai.samEmbeddings) return;
+    const tf = state.ai.libTF;
+    setAIStatus('SlimSAM: calculando embedding (1 sola vez)…', null);
+    setBusy(true, 'SlimSAM embedding…');
+    const c = buildCanvasFromWorkRGBA(1024);
+    try {
+      const rawImg = tf.RawImage.fromCanvas(c);
+      const inputs = await state.ai.processor(rawImg);
+      state.ai.samEmbeddings = await state.ai.model.get_image_embeddings(inputs);
+      state.ai.samOrigSize = inputs.original_sizes;
+      state.ai.samReshapedSize = inputs.reshaped_input_sizes;
+      state.ai.samImageInputs = rawImg;
+      setAIStatus('SlimSAM listo. Toca la imagen (+ sumar / − restar).');
+    } finally {
+      c.width = c.height = 0;
+      setBusy(false);
+    }
+  }
+
+  async function activateSlimSAM() {
+    if (!state.file) { showToast('Primero carga una imagen'); return; }
+    if (state.ai.busy) return;
+    state.ai.busy = true;
+    syncAIUI();
+    try {
+      await ensureSlimSAMLoaded();
+      await ensureSamEmbeddings();
+      selectTool('sam');
+      closeAllDrawers();
+      showToast('SlimSAM listo · Toca el objeto (+/−)', 2200);
+    } catch (err) {
+      setAIStatus('Error SlimSAM: ' + (err.message || 'sin memoria'));
+      showToast('Error al cargar SlimSAM', 2600);
+    } finally {
+      state.ai.busy = false;
+      syncAIUI();
+    }
+  }
+
+  async function handleSamTap(mx, my) {
+    if (!state.file) return;
+    if (state.ai.activeKind !== 'sam' || !state.ai.samEmbeddings) {
+      await activateSlimSAM();
+      if (!state.ai.samEmbeddings) return;
+    }
+    if (state.ai.busy) return;
+    const label = state.boolMode === 'add' ? 1 : 0;
+    state.ai.samPoints.push({ x: mx, y: my, label });
+    renderOverlay();
+    await runSamDecode();
+  }
+
+  async function runSamDecode() {
+    if (!state.ai.samPoints.length || !state.ai.samEmbeddings) return;
+    state.ai.busy = true;
+    setBusy(true, 'SlimSAM decoder…');
+    try {
+      const tf = state.ai.libTF;
+      const iw = state.ai.samImageInputs.width;
+      const ih = state.ai.samImageInputs.height;
+      const sx = iw / state.maskW;
+      const sy = ih / state.maskH;
+      const input_points = [[state.ai.samPoints.map(p => [p.x * sx, p.y * sy])]];
+      const input_labels = [[state.ai.samPoints.map(p => p.label)]];
+      const ptInputs = await state.ai.processor(state.ai.samImageInputs, { input_points, input_labels });
+      const outputs = await state.ai.model({
+        ...state.ai.samEmbeddings,
+        input_points: ptInputs.input_points,
+        input_labels: ptInputs.input_labels,
+      });
+      const masks = await state.ai.processor.post_process_masks(
+        outputs.pred_masks,
+        state.ai.samOrigSize,
+        state.ai.samReshapedSize
+      );
+
+      // Select mask with highest IoU score
+      const scores = outputs.iou_scores.data;
+      let bestIdx = 0;
+      for (let i = 1; i < scores.length; i++) if (scores[i] > scores[bestIdx]) bestIdx = i;
+      const mTensor = masks[0]; // [1, numMasks, H, W]
+      const [, , mh, mw] = mTensor.dims;
+      const planeSize = mh * mw;
+      const offset = bestIdx * planeSize;
+      const srcData = mTensor.data;
+
+      const tmp = document.createElement('canvas');
+      tmp.width = mw; tmp.height = mh;
+      const tctx = tmp.getContext('2d');
+      const id = tctx.createImageData(mw, mh);
+      const d = id.data;
+      for (let i = 0, p = 0; i < planeSize; i++, p += 4) {
+        const on = srcData[offset + i] ? 255 : 0;
+        d[p] = d[p + 1] = d[p + 2] = 255;
+        d[p + 3] = on;
+      }
+      tctx.putImageData(id, 0, 0);
+
+      const dst = document.createElement('canvas');
+      dst.width = state.maskW; dst.height = state.maskH;
+      const dctx = dst.getContext('2d', { willReadFrequently: true });
+      dctx.drawImage(tmp, 0, 0, state.maskW, state.maskH);
+      const outRGBA = dctx.getImageData(0, 0, state.maskW, state.maskH).data;
+      tmp.width = tmp.height = 0;
+      dst.width = dst.height = 0;
+
+      const preview = new Uint8Array(state.maskW * state.maskH);
+      for (let i = 0, p = 3; i < preview.length; i++, p += 4) preview[i] = outRGBA[p];
+      state.ai.samPreviewMask = preview;
+      setAIStatus(`SlimSAM: ${state.ai.samPoints.length} pt(s). Pulsa "Volcar a máscara" o añade más puntos.`);
+      renderOverlay();
+      syncAIUI();
+    } catch (err) {
+      setAIStatus('Error decoder SlimSAM: ' + err.message);
+      showToast('Error SlimSAM decoder', 2200);
+    } finally {
+      state.ai.busy = false;
+      setBusy(false);
+    }
+  }
+
+  function commitSamMask() {
+    const L = getActiveLayer();
+    if (!L || !state.ai.samPreviewMask) return;
+    pushUndo();
+    const pm = state.ai.samPreviewMask;
+    for (let i = 0; i < pm.length; i++) {
+      if (pm[i] > L.maskBytes[i]) L.maskBytes[i] = pm[i];
+    }
+    state.ai.samPoints = [];
+    state.ai.samPreviewMask = null;
+    uploadMaskFull();
+    recomputePercentiles(L);
+    renderOverlay();
+    syncAIUI();
+    scheduleAutosave();
+    showToast('Máscara SlimSAM volcada a la capa', 1800);
+  }
+
+  async function runMODNet() {
+    if (!state.file) { showToast('Primero carga una imagen'); return; }
+    if (state.ai.busy) return;
+    state.ai.busy = true;
+    setBusy(true, 'MODNet quitando fondo…');
+    syncAIUI();
+    let c = null, tmp = null, dst = null;
+
+    try {
+      await disposeActiveAI(true);
+      const tf = await ensureTransformersLib();
+      const modelId = 'Xenova/modnet';
+      const cb = makeProgressCallback('MODNet');
+      // Strict rule: fp32 ONLY (never q8/int8)
+      state.ai.model = await tf.AutoModel.from_pretrained(modelId, {
+        dtype: 'fp32',
+        device: 'wasm',
+        progress_callback: cb,
+      });
+      state.ai.processor = await tf.AutoProcessor.from_pretrained(modelId, { progress_callback: cb });
+      state.ai.activeKind = 'modnet';
+      syncAIUI();
+
+      setAIStatus('MODNet: generando recorte…', null);
+      c = buildCanvasFromWorkRGBA(768);
+      const rawImg = tf.RawImage.fromCanvas(c);
+      const { pixel_values } = await state.ai.processor(rawImg);
+      const { output } = await state.ai.model({ input: pixel_values });
+      const alphaData = output.data;
+      const dims = output.dims;
+      const oh = dims[dims.length - 2];
+      const ow = dims[dims.length - 1];
+
+      tmp = document.createElement('canvas');
+      tmp.width = ow; tmp.height = oh;
+      const tctx = tmp.getContext('2d');
+      const id = tctx.createImageData(ow, oh);
+      const d = id.data;
+      for (let i = 0, p = 0; i < ow * oh; i++, p += 4) {
+        const a = clamp(Math.round(alphaData[i] * 255), 0, 255);
+        d[p] = d[p + 1] = d[p + 2] = 255;
+        d[p + 3] = a;
+      }
+      tctx.putImageData(id, 0, 0);
+
+      dst = document.createElement('canvas');
+      dst.width = state.maskW; dst.height = state.maskH;
+      const dctx = dst.getContext('2d', { willReadFrequently: true });
+      dctx.drawImage(tmp, 0, 0, state.maskW, state.maskH);
+      const outRGBA = dctx.getImageData(0, 0, state.maskW, state.maskH).data;
+      const alpha = new Uint8Array(state.maskW * state.maskH);
+      for (let i = 0, p = 3; i < alpha.length; i++, p += 4) alpha[i] = outRGBA[p];
+
+      state.ai.modnetAlpha = alpha;
+      state.ai.expUseCutout = true;
+      if (USE_GL) uploadCutoutTex(GL, alpha, state.maskW, state.maskH);
+      setAIStatus('MODNet listo. Usa el recorte transparente o conviértelo en máscara.');
+      showToast('Fondo detectado con MODNet', 2000);
+    } catch (err) {
+      setAIStatus('Error MODNet: ' + (err.message || 'sin memoria'));
+      showToast('Error al ejecutar MODNet', 2600);
+    } finally {
+      if (c) c.width = c.height = 0;
+      if (tmp) tmp.width = tmp.height = 0;
+      if (dst) dst.width = dst.height = 0;
+      state.ai.busy = false;
+      setBusy(false);
+      syncAIUI();
+    }
+  }
+
+  function applyModnetToMask(asBackground) {
+    const L = getActiveLayer();
+    if (!L || !state.ai.modnetAlpha) return;
+    pushUndo();
+    const a = state.ai.modnetAlpha;
+    for (let i = 0; i < a.length; i++) L.maskBytes[i] = asBackground ? (255 - a[i]) : a[i];
+    uploadMaskFull();
+    recomputePercentiles(L);
+    scheduleAutosave();
+    showToast(asBackground ? 'Máscara de fondo aplicada' : 'Máscara de personaje aplicada', 1800);
+  }
+
+  async function runMediaPipe() {
+    if (!state.file) { showToast('Primero carga una imagen'); return; }
+    if (state.ai.busy) return;
+    state.ai.busy = true;
+    setBusy(true, 'MediaPipe segmentando…');
+    syncAIUI();
+    let c = null, segRes = null;
+
+    try {
+      await disposeActiveAI(true);
+      setAIStatus('Cargando @mediapipe/tasks-vision…', 20);
+      const mp = await import(MEDIAPIPE_BUNDLE_CDN);
+      setAIStatus('Descargando modelo selfie_multiclass_256x256…', 55);
+      const vision = await mp.FilesetResolver.forVisionTasks(MEDIAPIPE_WASM_CDN);
+      const segmenter = await mp.ImageSegmenter.createFromOptions(vision, {
+        baseOptions: { modelAssetPath: MEDIAPIPE_MODEL_URL, delegate: 'CPU' },
+        runningMode: 'IMAGE',
+        outputCategoryMask: true,
+        outputConfidenceMasks: false,
+      });
+      state.ai.mpSegmenter = segmenter;
+      state.ai.activeKind = 'mp';
+      syncAIUI();
+
+      setAIStatus('MediaPipe: segmentando categorías…', 90);
+      c = buildCanvasFromWorkRGBA(768);
+      segRes = segmenter.segment(c);
+      const cm = segRes.categoryMask;
+      const w = cm.width, h = cm.height;
+      state.ai.mpCatMask = new Uint8Array(cm.getAsUint8Array());
+      state.ai.mpMaskW = w;
+      state.ai.mpMaskH = h;
+      state.ai.mpSelectedCats.clear();
+      setAIStatus('MediaPipe listo: toca cualquier categoría para volcarla a la máscara.', null);
+      showToast('Segmentación lista (6 categorías)', 1800);
+    } catch (err) {
+      setAIStatus('Error MediaPipe: ' + (err.message || 'sin conexión'));
+      showToast('Error al ejecutar MediaPipe', 2600);
+    } finally {
+      if (segRes && typeof segRes.close === 'function') segRes.close();
+      if (c) c.width = c.height = 0;
+      state.ai.busy = false;
+      setBusy(false);
+      syncAIUI();
+    }
+  }
+
+  function toggleMediaPipeCategory(cat) {
+    const L = getActiveLayer();
+    if (!L || !state.ai.mpCatMask) return;
+    if (state.ai.mpSelectedCats.has(cat)) state.ai.mpSelectedCats.delete(cat);
+    else state.ai.mpSelectedCats.add(cat);
+
+    pushUndo();
+    const mw = state.ai.mpMaskW, mh = state.ai.mpMaskH;
+    const cm = state.ai.mpCatMask;
+    const W = state.maskW, H = state.maskH;
+    const m = L.maskBytes;
+
+    if (state.ai.mpSelectedCats.size === 0) {
+      m.fill(0);
+    } else {
+      for (let y = 0; y < H; y++) {
+        const sy = Math.min(mh - 1, Math.floor((y / H) * mh));
+        const sRow = sy * mw;
+        const dRow = y * W;
+        for (let x = 0; x < W; x++) {
+          const sx = Math.min(mw - 1, Math.floor((x / W) * mw));
+          m[dRow + x] = state.ai.mpSelectedCats.has(cm[sRow + sx]) ? 255 : 0;
+        }
+      }
+    }
+    uploadMaskFull();
+    recomputePercentiles(L);
+    syncAIUI();
+    scheduleAutosave();
+    showToast(`Categorías: ${Array.from(state.ai.mpSelectedCats).map(i => MP_LABELS[i]).join(', ') || 'ninguna'}`, 1600);
+  }
+
+  /* ───────────────────────────────────────────────────────────────
+   * 14. EXPORT PNG (4096 px / 16 MP cap + Anime4K x1/x2 + Cutout)
+   * ─────────────────────────────────────────────────────────────── */
+  function computeExportDims(a4kScale) {
+    let W = state.natW, H = state.natH;
+    const mul = a4kScale === 2 ? 2 : 1;
+    let outW = W * mul, outH = H * mul;
+    if (outW > EXPORT_MAX_EDGE) { outH = Math.round(outH * EXPORT_MAX_EDGE / outW); outW = EXPORT_MAX_EDGE; }
+    if (outH > EXPORT_MAX_EDGE) { outW = Math.round(outW * EXPORT_MAX_EDGE / outH); outH = EXPORT_MAX_EDGE; }
+    if (outW * outH > EXPORT_MAX_PIXELS) {
+      const s = Math.sqrt(EXPORT_MAX_PIXELS / (outW * outH));
+      outW = Math.max(1, Math.round(outW * s));
+      outH = Math.max(1, Math.round(outH * s));
+    }
+    const baseW = a4kScale === 2 ? Math.max(1, Math.round(outW / 2)) : outW;
+    const baseH = a4kScale === 2 ? Math.max(1, Math.round(outH / 2)) : outH;
+    return { baseW, baseH, outW, outH };
+  }
+
+  function updateExportInfo() {
+    const sc = state.a4k.exportScale;
+    const labels = ['Desactivado', 'Limpieza x1', 'Upscale x2'];
+    $('expA4KLabel').textContent = labels[sc] || 'Desactivado';
+    document.querySelectorAll('[data-exp-a4k]').forEach(b => b.classList.toggle('on', parseInt(b.dataset.expA4k, 10) === sc));
+    if (state.file) {
+      const { outW, outH } = computeExportDims(sc);
+      const mp = ((outW * outH) / 1e6).toFixed(1);
+      $('expResInfo').innerHTML = `Salida estimada: <strong>${outW} × ${outH} px (${mp} MP)</strong> · Tope seguro Android: ${EXPORT_MAX_EDGE} px / 16 MP.`;
+    }
+    syncAIUI();
+  }
+
+  async function renderExportBlob() {
+    const a4kScale = state.a4k.exportScale;
+    const useCutout = !!(state.ai.expUseCutout && state.ai.modnetAlpha);
+    const { baseW, baseH, outW, outH } = computeExportDims(a4kScale);
+
+    let src = null, expCanvas = null, expGL = null, chainRes = null, a4kRes = null;
+    try {
+      src = await decodeImage(state.file);
+      expCanvas = document.createElement('canvas');
+      expCanvas.width = outW;
+      expCanvas.height = outH;
+
+      if (USE_GL) expGL = initGLContext(expCanvas);
+
+      if (expGL) {
+        const { gl, origTex, cutoutTex, progs } = expGL;
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, origTex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+        // Scale down safely if source exceeds GPU baseW/baseH
+        if ((src.width || src.naturalWidth) !== baseW || (src.height || src.naturalHeight) !== baseH) {
+          const tmp = document.createElement('canvas');
+          tmp.width = baseW; tmp.height = baseH;
+          const tctx = tmp.getContext('2d');
+          tctx.imageSmoothingEnabled = true; tctx.imageSmoothingQuality = 'high';
+          tctx.drawImage(src, 0, 0, baseW, baseH);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tmp);
+          tmp.width = tmp.height = 0;
+        } else {
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+        }
+
+        let curTex = origTex;
+        let curW = baseW, curH = baseH;
+
+        if (a4kScale > 0) {
+          a4kRes = runAnime4KPipeline(expGL, curTex, curW, curH, a4kScale, state.a4k);
+          curTex = a4kRes.tex;
+          curW = a4kRes.W;
+          curH = a4kRes.H;
+        }
+
+        chainRes = renderLayerChainToTex(expGL, curTex, state.layers, curW, curH, state.maskW, state.maskH);
+
+        if (useCutout) {
+          uploadCutoutTex(expGL, state.ai.modnetAlpha, state.maskW, state.maskH);
+        }
+
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, outW, outH);
+        gl.useProgram(progs.recolor.prog);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, chainRes.tex);
+        gl.activeTexture(gl.TEXTURE2);
+        gl.bindTexture(gl.TEXTURE_2D, cutoutTex);
+        applyLayerUniforms(expGL, null, false, true, false, useCutout);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.finish();
+      } else {
+        const ectx = expCanvas.getContext('2d');
+        ectx.drawImage(src, 0, 0, outW, outH);
+        const id = ectx.getImageData(0, 0, outW, outH);
+        const d = id.data;
+        for (const L of state.layers) {
+          if (!L.visible || L.opacity <= 0 || (!L.hasPixels && !L.inverted)) continue;
+          const op = L.opacity / 100, inv = !!L.inverted;
+          for (let y = 0; y < outH; y++) {
+            const my = Math.min(state.maskH - 1, Math.floor((y / outH) * state.maskH));
+            for (let x = 0; x < outW; x++) {
+              const mx = Math.min(state.maskW - 1, Math.floor((x / outW) * state.maskW));
+              const rawM = L.maskBytes[my * state.maskW + mx];
+              const mv = (inv ? (255 - rawM) : rawM) / 255;
+              if (mv <= 0.002) continue;
+              const p = (y * outW + x) * 4;
+              const [rr, gg, bb, k] = jsRecolorWithLayer(d[p]/255, d[p+1]/255, d[p+2]/255, L);
+              const eff = mv * k * op;
+              d[p]   = Math.round(d[p]   + (rr * 255 - d[p])   * eff);
+              d[p+1] = Math.round(d[p+1] + (gg * 255 - d[p+1]) * eff);
+              d[p+2] = Math.round(d[p+2] + (bb * 255 - d[p+2]) * eff);
+            }
+          }
+        }
+        if (useCutout) {
+          const a = state.ai.modnetAlpha;
+          for (let y = 0; y < outH; y++) {
+            const my = Math.min(state.maskH - 1, Math.floor((y / outH) * state.maskH));
+            for (let x = 0; x < outW; x++) {
+              const mx = Math.min(state.maskW - 1, Math.floor((x / outW) * state.maskW));
+              const p = (y * outW + x) * 4 + 3;
+              d[p] = Math.round((d[p] * a[my * state.maskW + mx]) / 255);
+            }
+          }
+        }
+        ectx.putImageData(id, 0, 0);
+      }
+
+      const blob = await new Promise(res => expCanvas.toBlob(res, 'image/png'));
+      if (!blob) throw new Error('Memoria insuficiente para PNG');
+      return { blob, W: outW, H: outH };
+    } finally {
+      if (src && src.close) src.close();
+      if (expGL) {
+        if (chainRes && chainRes.owned && chainRes.tex !== expGL.origTex && (!a4kRes || chainRes.tex !== a4kRes.tex)) {
+          expGL.gl.deleteTexture(chainRes.tex);
+        }
+        if (a4kRes && a4kRes.tex) expGL.gl.deleteTexture(a4kRes.tex);
+        destroyGLContext(expGL);
+      }
+      if (expCanvas) expCanvas.width = expCanvas.height = 0;
+    }
+  }
+
+  async function handleExportDownload() {
+    if (!state.file) return;
+    $('btnDoExport').disabled = true;
+    setBusy(true, 'Exportando PNG…');
+    try {
+      const { blob, W, H } = await renderExportBlob();
+      if (state.lastResultUrl) URL.revokeObjectURL(state.lastResultUrl);
+      const url = URL.createObjectURL(blob);
+      state.lastResultUrl = url;
+      state.lastResultBlob = blob;
+
+      const ts = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+      const filename = `recolor-${ts}.png`;
+
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+
+      const mb = (blob.size / (1024 * 1024)).toFixed(2);
+      $('resultImg').src = url;
+      const dl = $('resultDownload');
+      dl.href = url; dl.download = filename;
+      $('resultMeta').innerHTML = `<strong>${W} × ${H} px · PNG · ${mb} MB</strong><br>Si Chrome Android no descargó automáticamente, pulsa "Descargar PNG" o mantén pulsada la vista previa.`;
+      $('resultSection').classList.remove('hidden');
+      showToast(`Exportado: ${W}×${H} (${mb} MB)`);
+    } catch (err) {
+      showToast('Error al exportar: ' + (err.message || 'sin memoria'), 3000);
+    } finally {
+      $('btnDoExport').disabled = false;
+      setBusy(false);
+    }
+  }
+
+  /* ───────────────────────────────────────────────────────────────
+   * 15. CLIPBOARD API & INDEXEDDB AUTOSAVE
+   * ─────────────────────────────────────────────────────────────── */
+  async function pasteFromClipboard() {
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.read) {
+        showToast('Tu navegador bloquea lectura de portapapeles (usa Ctrl+V o Foto)', 2600);
+        return;
+      }
+      const items = await navigator.clipboard.read();
+      for (const item of items) {
+        const imgType = item.types.find(t => t.startsWith('image/'));
+        if (imgType) {
+          const blob = await item.getType(imgType);
+          const f = new File([blob], 'pegado.png', { type: imgType });
+          await loadImageFile(f);
+          showToast('Imagen pegada desde portapapeles');
+          return;
+        }
+      }
+      showToast('No hay imagen en el portapapeles');
+    } catch {
+      showToast('Permiso de portapapeles denegado', 2400);
+    }
+  }
+
+  async function copyResultToClipboard() {
+    if (!state.file) return;
+    $('btnDoCopy').disabled = true;
+    setBusy(true, 'Copiando PNG…');
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.write || typeof ClipboardItem === 'undefined') {
+        throw new Error('Clipboard API no soportada aquí');
+      }
+      const { blob } = state.lastResultBlob ? { blob: state.lastResultBlob } : await renderExportBlob();
+      state.lastResultBlob = blob;
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      showToast('Imagen copiada al portapapeles', 2000);
+    } catch (err) {
+      showToast('No se pudo copiar: ' + (err.message || 'error'), 2400);
+    } finally {
+      $('btnDoCopy').disabled = false;
+      setBusy(false);
+    }
+  }
+
+  // IndexedDB persistence
+  const IDB_NAME = 'recolor_anime_studio_v1';
+  const IDB_STORE = 'session';
+
+  function openIDB() {
+    return new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) return reject(new Error('No IDB'));
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function idbSaveSession() {
+    if (!state.file) return;
+    try {
+      const db = await openIDB();
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      const payload = {
+        savedAt: Date.now(),
+        fileName: state.fileName,
+        fileMime: state.fileMime,
+        fileBlob: state.file,
+        maskW: state.maskW,
+        maskH: state.maskH,
+        activeLayerId: state.activeLayerId,
+        a4k: { ...state.a4k },
+        layers: state.layers.map(L => ({
+          ...L,
+          targetRGB: [...L.targetRGB],
+          maskBytes: L.maskBytes.slice().buffer,
+        })),
+      };
+      tx.objectStore(IDB_STORE).put(payload, 'current');
+      await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+      db.close();
+    } catch (err) {
+      console.warn('IndexedDB autosave skipped:', err);
+    }
+  }
+
+  async function idbLoadSession() {
+    try {
+      const db = await openIDB();
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const data = await new Promise((res, rej) => {
+        const r = tx.objectStore(IDB_STORE).get('current');
+        r.onsuccess = () => res(r.result || null);
+        r.onerror = () => rej(r.error);
+      });
+      db.close();
+      return data;
+    } catch { return null; }
+  }
+
+  async function idbClearSession() {
+    try {
+      const db = await openIDB();
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).delete('current');
+      db.close();
+    } catch {}
+  }
+
+  const scheduleAutosave = debounce(() => { idbSaveSession(); }, 1200);
+
+  /* ───────────────────────────────────────────────────────────────
+   * 16. UI WIRING, DRAWERS, SHORTCUTS & INIT
+   * ─────────────────────────────────────────────────────────────── */
+  function closeAllDrawers() {
+    document.querySelectorAll('.drawer.open').forEach(d => d.classList.remove('open'));
+  }
+
+  function toggleDrawer(id) {
+    const el = $(id);
+    const wasOpen = el.classList.contains('open');
+    closeAllDrawers();
+    if (!wasOpen) {
+      el.classList.add('open');
+      if (id === 'drawerLayers') renderLayersPanel();
+      if (id === 'drawerAI') syncAIUI();
+    }
+  }
+
+  function syncSlidersUI() {
+    const L = getActiveLayer();
+    const br = L ? L.bright : 0;
+    const co = L ? L.contrast : 10;
+    const ti = L ? L.tint : -30;
+    brightSlider.value = br; contrastSlider.value = co; tintSlider.value = ti;
+    brightVal.textContent = (br > 0 ? '+' : '') + br;
+    contrastVal.textContent = (co > 0 ? '+' : '') + co;
+    tintVal.textContent = tintText(ti);
+
+    const mo = L ? (L.morph || 0) : 0;
+    const fe = L ? (L.feather || 0) : 0;
+    const bi = L ? (L.bilat || 0) : 0;
+    $('refMorphSlider').value = mo; $('refMorphVal').textContent = (mo > 0 ? '+' : '') + mo + ' px';
+    $('refFeatherSlider').value = fe; $('refFeatherVal').textContent = fe + ' px';
+    $('refBilatSlider').value = bi; $('refBilatVal').textContent = bi + '%';
+    $('btnOpenRefine').classList.toggle('on', mo !== 0 || fe > 0 || bi > 0);
+  }
+
+  function syncControlsFromState() {
+    const L = getActiveLayer();
+    syncSlidersUI();
+    btnInk.classList.toggle('on', L ? L.inkLock : true);
+    const pKey = L ? L.presetKey : 'black';
+    document.querySelectorAll('[data-preset]').forEach(b => b.classList.toggle('selected', b.dataset.preset === pKey));
+    const isCustom = pKey === 'custom';
+    customPickLabel.classList.toggle('selected', isCustom);
+    if (isCustom && L && L.customHex) {
+      customColor.value = L.customHex;
+      customDot.style.background = L.customHex;
+    }
+    updateLayerHeaderUI();
+  }
+
+  function syncA4KUI() {
+    $('btnA4KToggle').textContent = state.a4k.enabled ? 'On' : 'Off';
+    $('btnA4KToggle').classList.toggle('on', state.a4k.enabled);
+    $('btnOpenA4K').classList.toggle('on', state.a4k.enabled);
+    $('a4kDenoiseSlider').value = state.a4k.denoise; $('a4kDenoiseVal').textContent = state.a4k.denoise + '%';
+    $('a4kDarkSlider').value = state.a4k.dark; $('a4kDarkVal').textContent = state.a4k.dark + '%';
+    $('a4kThinSlider').value = state.a4k.thin; $('a4kThinVal').textContent = state.a4k.thin + '%';
+    $('a4kSharpSlider').value = state.a4k.sharp; $('a4kSharpVal').textContent = state.a4k.sharp + '%';
+    document.querySelectorAll('[data-a4k-prev]').forEach(b => b.classList.toggle('on', parseInt(b.dataset.a4kPrev, 10) === state.a4k.previewScale));
+  }
+
+  function selectTool(tool) {
+    state.tool = tool;
+    document.querySelectorAll('[data-tool]').forEach(b => {
+      const act = b.dataset.tool === tool;
+      b.classList.toggle('active', act && tool !== 'sam');
+      b.classList.toggle('ai-active', act && tool === 'sam');
+    });
+
+    const isWand = tool === 'wand';
+    const isBrush = tool === 'brush' || tool === 'erase';
+    const isBool = tool === 'lasso' || tool === 'poly' || tool === 'sam';
+
+    adaptiveWrap.classList.toggle('hidden', !isBrush && !isWand);
+    btnWandMode.classList.toggle('hidden', !isWand);
+    btnWandRestrict.classList.toggle('hidden', !isWand);
+    boolSeg.classList.toggle('hidden', !isBool);
+
+    if (isWand) {
+      adaptiveLabel.textContent = 'Alcance';
+      adaptiveSlider.min = 5; adaptiveSlider.max = 100;
+      adaptiveSlider.value = state.wandTol;
+      adaptiveVal.textContent = state.wandTol + '%';
+    } else if (isBrush) {
+      adaptiveLabel.textContent = 'Tamaño';
+      adaptiveSlider.min = 6; adaptiveSlider.max = 120;
+      adaptiveSlider.value = state.brushSize;
+      adaptiveVal.textContent = state.brushSize + ' px';
+    }
+
+    if (tool !== 'poly') state.polyPts = [];
+    brushCursor.style.display = 'none';
+    renderOverlay();
+
+    if (tool === 'sam' && state.ai.activeKind !== 'sam' && state.file) {
+      toggleDrawer('drawerAI');
+    } else if (tool === 'poly') {
+      showToast('Toca para añadir puntos · Cierra tocando el primero', 1800);
+    } else if (tool === 'lasso') {
+      showToast('Dibuja a mano alzada para seleccionar', 1500);
+    }
+  }
+
+  // Tool & subtool buttons
+  document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => selectTool(b.dataset.tool)));
+  adaptiveSlider.addEventListener('input', () => {
+    const val = parseInt(adaptiveSlider.value, 10);
+    if (state.tool === 'wand') { state.wandTol = val; adaptiveVal.textContent = val + '%'; }
+    else { state.brushSize = val; adaptiveVal.textContent = val + ' px'; }
+  });
+  btnWandMode.addEventListener('click', () => {
+    state.wandGlobal = !state.wandGlobal;
+    btnWandMode.textContent = state.wandGlobal ? 'Global' : 'Contigua';
+    btnWandMode.classList.toggle('on', true);
+    showToast(state.wandGlobal ? 'Varita Global (no contigua)' : 'Varita Contigua');
+  });
+  btnWandRestrict.addEventListener('click', () => {
+    state.wandRestrict = !state.wandRestrict;
+    btnWandRestrict.classList.toggle('on', state.wandRestrict);
+  });
+  btnBoolAdd.addEventListener('click', () => {
+    state.boolMode = 'add';
+    btnBoolAdd.classList.add('on'); btnBoolSub.classList.remove('on');
+  });
+  btnBoolSub.addEventListener('click', () => {
+    state.boolMode = 'sub';
+    btnBoolSub.classList.add('on'); btnBoolAdd.classList.remove('on');
+  });
+
+  // Poly HUD buttons
+  $('btnPolyUndo').addEventListener('click', () => { state.polyPts.pop(); renderOverlay(); });
+  $('btnPolyClose').addEventListener('click', () => {
+    if (state.polyPts.length >= 3) {
+      const pts = state.polyPts.slice();
+      state.polyPts = [];
+      rasterizePolygon(pts, state.boolMode);
+      renderOverlay();
+    } else showToast('Se necesitan al menos 3 puntos');
+  });
+  $('btnPolyCancel').addEventListener('click', () => { state.polyPts = []; renderOverlay(); });
+
+  // Ink / Invert / Clear
+  btnInk.addEventListener('click', () => {
+    const L = getActiveLayer(); if (!L) return;
+    pushUndo();
+    L.inkLock = !L.inkLock;
+    btnInk.classList.toggle('on', L.inkLock);
+    recomputePercentiles(L);
+    scheduleAutosave();
+    showToast(L.inkLock ? 'Trazos protegidos' : 'Trazos incluidos');
+  });
+  btnInvertMask.addEventListener('click', () => {
+    const L = getActiveLayer(); if (!L) return;
+    pushUndo();
+    L.inverted = !L.inverted;
+    updateLayerHeaderUI();
+    renderLayersPanel();
+    recomputePercentiles(L);
+    requestDraw();
+    scheduleAutosave();
+  });
+  btnClearMask.addEventListener('click', () => {
+    const L = getActiveLayer(); if (!L || !L.hasPixels) return;
+    pushUndo();
+    L.maskBytes.fill(0);
+    L.hasPixels = false;
+    uploadMaskFull();
+    updateLayerHeaderUI();
+    requestDraw();
+    scheduleAutosave();
+    showToast('Máscara limpiada');
+  });
+
+  // Presets & Custom color
+  document.querySelectorAll('[data-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = PRESETS[btn.dataset.preset];
+      const L = getActiveLayer();
+      if (!p || !L) return;
+      L.presetKey = btn.dataset.preset;
+      L.mode = p.mode;
+      L.targetRGB = hexToRgb01(p.hex);
+      L.bright = p.bright;
+      L.contrast = p.contrast;
+      L.tint = p.tint;
+      const num = L.name.match(/^Capa \d+/);
+      L.name = `${num ? num[0] : 'Capa'} · ${p.name}`;
+      syncControlsFromState();
+      renderLayersPanel();
+      requestDraw();
+      scheduleAutosave();
+    });
+  });
+
+  customColor.addEventListener('input', () => {
+    const L = getActiveLayer(); if (!L) return;
+    const hex = customColor.value;
+    L.customHex = hex;
+    customDot.style.background = hex;
+    L.presetKey = 'custom';
+    L.mode = 2;
+    L.targetRGB = hexToRgb01(hex);
+    syncControlsFromState();
+    renderLayersPanel();
+    requestDraw();
+    scheduleAutosave();
+  });
+
+  // Recolor sliders
+  brightSlider.addEventListener('input', () => {
+    const L = getActiveLayer(); if (!L) return;
+    L.bright = parseInt(brightSlider.value, 10);
+    brightVal.textContent = (L.bright > 0 ? '+' : '') + L.bright;
+    requestDraw(); scheduleAutosave();
+  });
+  contrastSlider.addEventListener('input', () => {
+    const L = getActiveLayer(); if (!L) return;
+    L.contrast = parseInt(contrastSlider.value, 10);
+    contrastVal.textContent = (L.contrast > 0 ? '+' : '') + L.contrast;
+    requestDraw(); scheduleAutosave();
+  });
+  tintSlider.addEventListener('input', () => {
+    const L = getActiveLayer(); if (!L) return;
+    L.tint = parseInt(tintSlider.value, 10);
+    tintVal.textContent = tintText(L.tint);
+    requestDraw(); scheduleAutosave();
+  });
+
+  // Refiner & Despeckle
+  $('refMorphSlider').addEventListener('input', () => {
+    const L = getActiveLayer(); if (!L) return;
+    L.morph = parseInt($('refMorphSlider').value, 10);
+    $('refMorphVal').textContent = (L.morph > 0 ? '+' : '') + L.morph + ' px';
+    $('btnOpenRefine').classList.toggle('on', L.morph !== 0 || L.feather > 0 || L.bilat > 0);
+    requestDraw(); scheduleAutosave();
+  });
+  $('refFeatherSlider').addEventListener('input', () => {
+    const L = getActiveLayer(); if (!L) return;
+    L.feather = parseFloat($('refFeatherSlider').value);
+    $('refFeatherVal').textContent = L.feather + ' px';
+    $('btnOpenRefine').classList.toggle('on', L.morph !== 0 || L.feather > 0 || L.bilat > 0);
+    requestDraw(); scheduleAutosave();
+  });
+  $('refBilatSlider').addEventListener('input', () => {
+    const L = getActiveLayer(); if (!L) return;
+    L.bilat = parseInt($('refBilatSlider').value, 10);
+    $('refBilatVal').textContent = L.bilat + '%';
+    $('btnOpenRefine').classList.toggle('on', L.morph !== 0 || L.feather > 0 || L.bilat > 0);
+    requestDraw(); scheduleAutosave();
+  });
+  $('btnResetRefine').addEventListener('click', () => {
+    const L = getActiveLayer(); if (!L) return;
+    L.morph = 0; L.feather = 0; L.bilat = 0;
+    syncSlidersUI(); requestDraw(); scheduleAutosave();
+  });
+  $('despeckleSlider').addEventListener('input', () => {
+    state.despeckleN = parseInt($('despeckleSlider').value, 10);
+    $('despeckleVal').textContent = state.despeckleN + ' px';
+  });
+  $('btnRunDespeckle').addEventListener('click', runDespeckle);
+
+  // Anime4K controls
+  $('btnA4KToggle').addEventListener('click', () => {
+    state.a4k.enabled = !state.a4k.enabled;
+    previewA4KDirty = true;
+    syncA4KUI();
+    updateLayerHeaderUI();
+    requestDraw();
+    scheduleAutosave();
+    showToast(state.a4k.enabled ? 'Anime4K activado en vista previa' : 'Anime4K desactivado');
+  });
+  const bindA4KSlider = (id, key, valId) => {
+    $(id).addEventListener('input', () => {
+      state.a4k[key] = parseInt($(id).value, 10);
+      $(valId).textContent = state.a4k[key] + '%';
+      previewA4KDirty = true;
+      requestDraw();
+      scheduleAutosave();
+    });
+  };
+  bindA4KSlider('a4kDenoiseSlider', 'denoise', 'a4kDenoiseVal');
+  bindA4KSlider('a4kDarkSlider', 'dark', 'a4kDarkVal');
+  bindA4KSlider('a4kThinSlider', 'thin', 'a4kThinVal');
+  bindA4KSlider('a4kSharpSlider', 'sharp', 'a4kSharpVal');
+  document.querySelectorAll('[data-a4k-prev]').forEach(b => {
+    b.addEventListener('click', () => {
+      state.a4k.previewScale = parseInt(b.dataset.a4kPrev, 10);
+      previewA4KDirty = true;
+      syncA4KUI();
+      requestDraw();
+      scheduleAutosave();
+    });
+  });
+
+  // Drawers
+  btnLayers.addEventListener('click', () => toggleDrawer('drawerLayers'));
+  btnAI.addEventListener('click', () => toggleDrawer('drawerAI'));
+  $('btnOpenRefine').addEventListener('click', () => toggleDrawer('drawerRefine'));
+  $('btnOpenA4K').addEventListener('click', () => toggleDrawer('drawerA4K'));
+  $('btnNewLayer').addEventListener('click', addNewLayer);
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => $(b.dataset.close).classList.remove('open')));
+
+  // AI Buttons
+  $('btnFreeRAM').addEventListener('click', () => disposeActiveAI(false));
+  $('btnRunSlimSAM').addEventListener('click', activateSlimSAM);
+  $('btnSamReset').addEventListener('click', () => {
+    state.ai.samPoints = [];
+    state.ai.samPreviewMask = null;
+    renderOverlay(); syncAIUI();
+  });
+  $('btnSamCommit').addEventListener('click', commitSamMask);
+  $('btnRunModnet').addEventListener('click', runMODNet);
+  $('btnModnetMaskFg').addEventListener('click', () => applyModnetToMask(false));
+  $('btnModnetMaskBg').addEventListener('click', () => applyModnetToMask(true));
+  $('btnModnetCutout').addEventListener('click', () => {
+    if (!state.ai.modnetAlpha) return;
+    state.ai.cutoutEnabled = !state.ai.cutoutEnabled;
+    updateLayerHeaderUI();
+    syncAIUI();
+    requestDraw();
+  });
+  $('btnClearCutout').addEventListener('click', () => {
+    state.ai.cutoutEnabled = false;
+    updateLayerHeaderUI();
+    syncAIUI();
+    requestDraw();
+  });
+  $('btnRunMP').addEventListener('click', runMediaPipe);
+  document.querySelectorAll('#mpChips [data-mp]').forEach(btn => {
+    btn.addEventListener('click', () => toggleMediaPipeCategory(parseInt(btn.dataset.mp, 10)));
+  });
+
+  // Compare original
+  const startCompare = (e) => {
+    if (!state.file) return;
+    e.preventDefault();
+    state.showOriginal = true;
+    btnCompare.classList.add('compare-on');
+    requestDraw();
+  };
+  const endCompare = () => {
+    if (!state.showOriginal) return;
+    state.showOriginal = false;
+    btnCompare.classList.remove('compare-on');
+    requestDraw();
+  };
+  btnCompare.addEventListener('pointerdown', startCompare);
+  btnCompare.addEventListener('pointerup', endCompare);
+  btnCompare.addEventListener('pointercancel', endCompare);
+  btnCompare.addEventListener('pointerleave', endCompare);
+
+  // Topbar / File / Clipboard / Export
+  btnUndo.addEventListener('click', undo);
+  btnRedo.addEventListener('click', redo);
+  btnAdd.addEventListener('click', () => fileInput.click());
+  btnEmptyAdd.addEventListener('click', () => fileInput.click());
+  emptyState.addEventListener('click', (e) => {
+    if (e.target === emptyState || e.target.closest('.empty-icon, .empty-title, .empty-sub')) fileInput.click();
+  });
+  btnPaste.addEventListener('click', pasteFromClipboard);
+  btnEmptyPaste.addEventListener('click', pasteFromClipboard);
+  fileInput.addEventListener('change', (e) => {
+    if (e.target.files?.[0]) loadImageFile(e.target.files[0]);
+    e.target.value = '';
+  });
+  btnZoomReset.addEventListener('click', fitView);
+
+  btnExport.addEventListener('click', () => {
+    state.lastResultBlob = null;
+    $('resultSection').classList.add('hidden');
+    if (state.a4k.enabled) state.a4k.exportScale = state.a4k.previewScale;
+    updateExportInfo();
+    $('exportModal').classList.add('open');
+  });
+  document.querySelectorAll('[data-exp-a4k]').forEach(b => {
+    b.addEventListener('click', () => {
+      state.a4k.exportScale = parseInt(b.dataset.expA4k, 10);
+      state.lastResultBlob = null;
+      updateExportInfo();
+    });
+  });
+  $('btnExpCutout').addEventListener('click', () => {
+    if (!state.ai.modnetAlpha) return;
+    state.ai.expUseCutout = !state.ai.expUseCutout;
+    state.lastResultBlob = null;
+    syncAIUI();
+  });
+  $('btnDoExport').addEventListener('click', handleExportDownload);
+  $('btnDoCopy').addEventListener('click', copyResultToClipboard);
+  const closeExport = () => $('exportModal').classList.remove('open');
+  $('btnCloseExport').addEventListener('click', closeExport);
+  $('btnCloseExport2').addEventListener('click', closeExport);
+  $('exportModal').addEventListener('click', (e) => { if (e.target === $('exportModal')) closeExport(); });
+
+  // Restore session prompt
+  $('btnRestoreYes').addEventListener('click', async () => {
+    const data = state.pendingRestore;
+    state.pendingRestore = null;
+    $('restoreBanner').classList.remove('show');
+    if (!data || !data.fileBlob) return;
+    const f = new File([data.fileBlob], data.fileName || 'sesion.png', { type: data.fileMime || 'image/png' });
+    await loadImageFile(f, data);
+  });
+  $('btnRestoreNo').addEventListener('click', () => {
+    state.pendingRestore = null;
+    $('restoreBanner').classList.remove('show');
+    idbClearSession();
+  });
+
+  // Keyboard shortcuts
+  window.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      if (e.shiftKey) redo(); else undo();
+    } else if (e.key === 'Escape') {
+      closeExport();
+      closeAllDrawers();
+      if (state.polyPts.length) { state.polyPts = []; renderOverlay(); }
+    }
+  });
+  window.addEventListener('paste', (e) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (const item of items) {
+      if (item.type.startsWith('image/')) {
+        const f = item.getAsFile();
+        if (f) loadImageFile(f);
+        break;
+      }
+    }
+  });
+
+  if ('ResizeObserver' in window) new ResizeObserver(fitView).observe(stage);
+  window.addEventListener('resize', fitView);
+  window.addEventListener('pagehide', () => { workerRPC.terminate(); disposeActiveAI(true); });
+
+  // Initial UI sync & non-blocking IndexedDB check
+  syncControlsFromState();
+  syncA4KUI();
+  syncAIUI();
+  selectTool('brush');
+
+  idbLoadSession().then((saved) => {
+    if (saved && saved.fileBlob && saved.layers && saved.layers.length) {
+      state.pendingRestore = saved;
+      const dt = new Date(saved.savedAt || Date.now());
+      const hm = dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      $('restoreText').textContent = `Sesión guardada (${saved.layers.length} capa${saved.layers.length > 1 ? 's' : ''}, ${hm})`;
+      $('restoreBanner').classList.add('show');
+    }
+  });
+})();
+</script>
+</body>
+</html>
